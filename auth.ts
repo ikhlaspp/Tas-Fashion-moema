@@ -9,12 +9,12 @@ async function getUser(email: string) {
   try {
     const { data, error } = await supabaseAdmin
       .from('AdminUser')
-      .select('*')
+      .select('id, email, passwordHash')
       .eq('email', email)
       .single();
 
     if (error) {
-      console.error('Supabase User Fetch Error:', error);
+      console.error('Supabase User Fetch Error:', { message: error.message, code: error.code });
       return null;
     }
     return data;

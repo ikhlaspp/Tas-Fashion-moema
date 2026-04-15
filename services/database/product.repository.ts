@@ -18,7 +18,10 @@ export async function getAllProducts(filter: ProductFilter = {}): Promise<Produc
   let query = supabase.from('Product').select('*').eq('is_archived', false);
 
   if (filter.search) {
-    const s = filter.search.replace(/'/g, "''"); // escape single quotes
+    // Sanitize search string to prevent PostgREST filter injection (characters like , . : ( ) )
+    const s = filter.search
+      .replace(/[()\[\],.:]/g, '') // remove PostgREST syntax characters
+      .replace(/'/g, "''"); // escape single quotes
     query = query.or(`name.ilike.%${s}%,baseName.ilike.%${s}%,sku.ilike.%${s}%,color.ilike.%${s}%`);
   }
 
