@@ -112,8 +112,9 @@ export function CatalogToolbar({
         </div>
 
         {/* Center: Item count */}
-        <span className="hidden md:block text-[11px] text-muted-foreground tracking-wide">
-          Menampilkan 1 - {totalProducts} dari {totalProducts} Item
+        <span className="text-[11px] text-muted-foreground tracking-wide">
+          <span className="hidden md:inline">Menampilkan 1 - {totalProducts} dari {totalProducts} Item</span>
+          <span className="md:hidden">{totalProducts} item</span>
         </span>
 
         {/* Right: Column selector */}

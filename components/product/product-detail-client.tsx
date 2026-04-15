@@ -128,23 +128,29 @@ export function ProductDetailClient({ product, recommendedProducts, colorVariant
          {/* Left: Image Gallery */}
         <div className="flex-1 lg:w-[60%] flex flex-col md:flex-row gap-4 h-fit">
            {/* Thumbnails */}
-           <div className="order-2 md:order-1 flex md:flex-col gap-3 overflow-x-auto md:overflow-y-auto md:max-h-[80vh] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] shrink-0 md:w-24 pb-2 md:pb-0">
-              {images.map((img, idx) => (
-                <button 
-                  key={idx} 
-                  onClick={() => setSelectedImageIdx(idx)}
-                  className={`relative shrink-0 w-20 md:w-full border-2 transition-colors overflow-hidden ${selectedImageIdx === idx ? 'border-primary' : 'border-transparent hover:border-gray-300'}`}
-                >
-                  <Image 
-                    src={img} 
-                    alt={`${product.name} thumbnail ${idx + 1}`} 
-                    width={100}
-                    height={125}
-                    className="w-full h-auto block" 
-                  />
-                </button>
-              ))}
-            </div>
+           <div className="order-2 md:order-1 relative">
+             <div className="flex md:flex-col gap-3 overflow-x-auto md:overflow-y-auto md:max-h-[80vh] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] shrink-0 md:w-24 pb-2 md:pb-0">
+                {images.map((img, idx) => (
+                  <button 
+                    key={idx} 
+                    onClick={() => setSelectedImageIdx(idx)}
+                    className={`relative shrink-0 w-20 md:w-full border-2 transition-colors overflow-hidden ${selectedImageIdx === idx ? 'border-primary' : 'border-transparent hover:border-gray-300'}`}
+                  >
+                    <Image 
+                      src={img} 
+                      alt={`${product.name} thumbnail ${idx + 1}`} 
+                      width={100}
+                      height={125}
+                      className="w-full h-auto block" 
+                    />
+                  </button>
+                ))}
+              </div>
+              {/* Scroll fade hint — mobile only, indicates more thumbnails */}
+              {images.length > 4 && (
+                <div className="md:hidden absolute right-0 top-0 bottom-2 w-8 bg-gradient-to-l from-white to-transparent pointer-events-none" />
+              )}
+           </div>
            
            {/* Main Image */}
            <button 
@@ -252,10 +258,10 @@ export function ProductDetailClient({ product, recommendedProducts, colorVariant
           </h2>
 
           <div className="relative group/carousel">
-            {/* Left Arrow */}
+            {/* Left Arrow — always visible on mobile, hover-reveal on desktop */}
             <button
               onClick={() => scrollCarousel("left")}
-              className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-10 h-10 bg-white/90 border border-gray-200 rounded-full flex items-center justify-center shadow-sm opacity-0 group-hover/carousel:opacity-100 transition-opacity hover:bg-white -translate-x-1/2"
+              className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-10 h-10 bg-white/90 border border-gray-200 rounded-full flex items-center justify-center shadow-sm opacity-100 md:opacity-0 md:group-hover/carousel:opacity-100 transition-opacity hover:bg-white -translate-x-1/2"
               aria-label="Scroll left"
             >
               <ChevronLeft className="h-4 w-4" />
@@ -290,10 +296,10 @@ export function ProductDetailClient({ product, recommendedProducts, colorVariant
               ))}
             </div>
 
-            {/* Right Arrow */}
+            {/* Right Arrow — always visible on mobile, hover-reveal on desktop */}
             <button
               onClick={() => scrollCarousel("right")}
-              className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-10 h-10 bg-white/90 border border-gray-200 rounded-full flex items-center justify-center shadow-sm opacity-0 group-hover/carousel:opacity-100 transition-opacity hover:bg-white translate-x-1/2"
+              className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-10 h-10 bg-white/90 border border-gray-200 rounded-full flex items-center justify-center shadow-sm opacity-100 md:opacity-0 md:group-hover/carousel:opacity-100 transition-opacity hover:bg-white translate-x-1/2"
               aria-label="Scroll right"
             >
               <ChevronRight className="h-4 w-4" />

@@ -60,38 +60,38 @@ export function CookieConsent() {
   return (
     <div
       ref={bannerRef}
-      className="fixed inset-x-0 bottom-0 z-[var(--z-cookie-consent)] animate-in slide-in-from-bottom duration-500 px-4 pb-[calc(env(safe-area-inset-bottom,0px)+1rem)] md:px-0 md:pb-0"
+      className="fixed inset-x-0 bottom-0 z-[var(--z-cookie-consent)] animate-in slide-in-from-bottom duration-500 px-3 pb-[calc(env(safe-area-inset-bottom,0px)+0.75rem)] md:px-0 md:pb-0"
     >
       <div className="mx-auto max-w-7xl rounded-2xl border border-white/10 bg-primary text-white shadow-2xl md:rounded-none md:border-x-0 md:border-b-0 md:border-t">
-        <div className="container max-w-7xl mx-auto px-6 py-5 md:py-4">
-          <div className="flex flex-col items-start gap-5 pr-10 md:flex-row md:items-center md:justify-between md:gap-8 md:pr-0">
+        <div className="container mx-auto max-w-7xl px-4 py-4 md:px-6 md:py-4">
+          <div className="flex flex-col items-start gap-4 pr-8 md:flex-row md:items-center md:justify-between md:gap-8 md:pr-0">
             <div className="flex-1 text-left">
-            <p className="text-xs md:text-sm font-sans tracking-wide leading-relaxed opacity-90">
-              We use essential cookies to ensure our website works properly and to provide you with the best shopping experience. 
-              {" "}
-              <Link 
-                href="/cookie-policy" 
-                className="underline underline-offset-4 hover:text-moema-dark transition-colors"
+              <p className="text-[11px] leading-5 tracking-wide opacity-90 md:text-sm md:leading-relaxed">
+                We use essential cookies to keep the storefront working smoothly.
+                {" "}
+                <Link
+                  href="/cookie-policy"
+                  className="underline underline-offset-4 hover:text-moema-dark transition-colors"
+                >
+                  Cookie Policy
+                </Link>
+              </p>
+            </div>
+
+            <div className="grid w-full grid-cols-2 gap-2.5 md:flex md:w-auto md:items-center md:gap-3">
+              <button
+                onClick={handleAccept}
+                className="w-full px-4 py-3 bg-moema-dark text-white text-[10px] font-bold uppercase tracking-[0.2em] transition-all hover:bg-moema-dark/90 active:scale-95 md:min-w-[9rem]"
               >
-                Learn more in our Cookie Policy.
-              </Link>
-            </p>
-          </div>
-          
-            <div className="flex w-full flex-col items-stretch gap-3 sm:flex-row sm:items-center md:w-auto">
-            <button
-              onClick={handleAccept}
-              className="w-full sm:w-auto px-10 py-3 bg-moema-dark text-white text-[10px] font-bold uppercase tracking-[0.2em] transition-all hover:bg-moema-dark/90 active:scale-95"
-            >
-              Accept
-            </button>
-            <button
-              onClick={handleDecline}
-              className="w-full sm:w-auto px-10 py-3 bg-transparent border border-white/30 text-white text-[10px] font-bold uppercase tracking-[0.2em] transition-all hover:bg-white hover:text-black active:scale-95"
-            >
-              Decline
-            </button>
-          </div>
+                Accept
+              </button>
+              <button
+                onClick={handleDecline}
+                className="w-full px-4 py-3 bg-transparent border border-white/30 text-white text-[10px] font-bold uppercase tracking-[0.2em] transition-all hover:bg-white hover:text-black active:scale-95 md:min-w-[9rem]"
+              >
+                Decline
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -99,7 +99,7 @@ export function CookieConsent() {
       {/* Optional close button for a cleaner dismissal if they don't want to choose */}
       <button 
         onClick={() => setShowBanner(false)}
-        className="absolute right-7 top-4 opacity-40 transition-opacity hover:opacity-100 md:right-6 md:top-1/2 md:-translate-y-1/2"
+        className="absolute right-6 top-3 opacity-40 transition-opacity hover:opacity-100 md:right-6 md:top-1/2 md:-translate-y-1/2"
         aria-label="Close"
       >
         <X className="w-4 h-4" />
