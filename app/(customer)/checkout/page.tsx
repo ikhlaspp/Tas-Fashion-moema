@@ -3,8 +3,8 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
 import { useCart } from "@/context/cart-context";
 import { createOrder } from "@/lib/actions";
 import { useState } from "react";
@@ -78,21 +78,7 @@ export default function CheckoutPage() {
 
   return (
     <div className="min-h-dvh bg-white">
-        {/* Minimal Header for Checkout */}
-        <div className="border-b border-border py-4 flex justify-center items-center">
-            <Link href="/">
-                <Image
-                  src="/MOEMA-Logo.png"
-                  alt="MOEMA"
-                  width={140}
-                  height={40}
-                  className="h-10 w-auto object-contain"
-                  priority
-                />
-            </Link>
-        </div>
-
-        <div className="container max-w-6xl grid lg:grid-cols-2 gap-0 lg:min-h-[calc(100vh-60px)]">
+        <div className="container max-w-6xl grid lg:grid-cols-2 gap-0 lg:min-h-[calc(100vh-80px)]">
             {/* LEFT: Form Section */}
             <div className="py-10 pb-36 lg:pb-10 lg:pr-16 lg:border-r border-border">
                 {/* Mobile Order Summary — collapsible, semantic HTML */}

@@ -6,7 +6,7 @@ import { Search, ShoppingBag, Menu, X, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/context/cart-context";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetHeader } from "@/components/ui/sheet";
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useRef, useCallback, useSyncExternalStore } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { useDebounce } from "@/lib/hooks/use-debounce";
 import { useProductNav } from "@/features/products/ProductNavProvider";
@@ -27,6 +27,11 @@ export default function Navbar() {
   const headerRef = useRef<HTMLElement>(null);
   const router = useRouter();
   const pathname = usePathname();
+  const hasMounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
   const isCatalogPage = pathname === "/catalog" || pathname.startsWith("/catalog?");
 
@@ -206,75 +211,87 @@ export default function Navbar() {
           <div className="container grid grid-cols-3 h-20 items-center">
             {/* Mobile Menu & Search (Left) */}
             <div className="flex items-center gap-4 md:hidden">
-              <Sheet
-                open={isMobileMenuOpen}
-                onOpenChange={(open) => {
-                  setIsMobileMenuOpen(open);
-                  if (open) {
-                    closeSearch();
-                  }
-                }}
-              >
-                <SheetTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="-ml-2"
-                    aria-label={isMobileMenuOpen ? "Close mobile menu" : "Open mobile menu"}
-                    onClick={() => {
-                      if (isSearchOpen) {
-                        closeSearch();
-                      }
-                    }}
-                  >
-                    <Menu className="h-5 w-5" strokeWidth={1.5} />
-                  </Button>
-                </SheetTrigger>
-                <SheetContent side="left" className="w-[300px] sm:w-[400px] p-0">
-                  <SheetHeader className="p-6 border-b border-border text-left">
-                    <SheetTitle className="text-xl font-bold tracking-[0.15em] uppercase text-[#111111]">MOEMA</SheetTitle>
-                  </SheetHeader>
-                  <div className="flex flex-col">
-                    {/* Home link */}
-                    <Link
-                      href="/"
-                      className="px-6 py-4 text-sm font-medium uppercase tracking-wide hover:bg-muted transition-colors border-b border-border/50"
-                      onClick={closeMobileMenu}
+              {hasMounted ? (
+                <Sheet
+                  open={isMobileMenuOpen}
+                  onOpenChange={(open) => {
+                    setIsMobileMenuOpen(open);
+                    if (open) {
+                      closeSearch();
+                    }
+                  }}
+                >
+                  <SheetTrigger asChild>
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      className="-ml-2"
+                      aria-label={isMobileMenuOpen ? "Close mobile menu" : "Open mobile menu"}
+                      onClick={() => {
+                        if (isSearchOpen) {
+                          closeSearch();
+                        }
+                      }}
                     >
-                      Beranda
-                    </Link>
+                      <Menu className="h-5 w-5" strokeWidth={1.5} />
+                    </Button>
+                  </SheetTrigger>
+                  <SheetContent side="left" className="w-[300px] sm:w-[400px] p-0">
+                    <SheetHeader className="p-6 border-b border-border text-left">
+                      <SheetTitle className="text-xl font-bold tracking-[0.15em] uppercase text-[#111111]">MOEMA</SheetTitle>
+                    </SheetHeader>
+                    <div className="flex flex-col">
+                      {/* Home link */}
+                      <Link
+                        href="/"
+                        className="px-6 py-4 text-sm font-medium uppercase tracking-wide hover:bg-muted transition-colors border-b border-border/50"
+                        onClick={closeMobileMenu}
+                      >
+                        Beranda
+                      </Link>
 
-                    {/* Collapsible Categories */}
-                    <details className="group" open>
-                      <summary className="px-6 py-4 text-sm font-medium uppercase tracking-wide cursor-pointer select-none hover:bg-muted transition-colors border-b border-border/50 flex items-center justify-between list-none [&::-webkit-details-marker]:hidden">
-                        Kategori
-                        <ChevronUp className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" />
-                      </summary>
-                      <div className="flex flex-col bg-muted/20">
-                        {navItems.map((item) => (
-                          <Link
-                            key={item}
-                            href={`/catalog?category=${item.toLowerCase().replace(" ", "-")}`}
-                            className="px-8 py-3.5 text-sm font-medium uppercase tracking-wide hover:bg-muted transition-colors border-b border-border/30 last:border-0"
-                            onClick={closeMobileMenu}
-                          >
-                            {item}
-                          </Link>
-                        ))}
-                      </div>
-                    </details>
+                      {/* Collapsible Categories */}
+                      <details className="group" open>
+                        <summary className="px-6 py-4 text-sm font-medium uppercase tracking-wide cursor-pointer select-none hover:bg-muted transition-colors border-b border-border/50 flex items-center justify-between list-none [&::-webkit-details-marker]:hidden">
+                          Kategori
+                          <ChevronUp className="h-4 w-4 text-muted-foreground transition-transform group-open:rotate-180" />
+                        </summary>
+                        <div className="flex flex-col bg-muted/20">
+                          {navItems.map((item) => (
+                            <Link
+                              key={item}
+                              href={`/catalog?category=${item.toLowerCase().replace(" ", "-")}`}
+                              className="px-8 py-3.5 text-sm font-medium uppercase tracking-wide hover:bg-muted transition-colors border-b border-border/30 last:border-0"
+                              onClick={closeMobileMenu}
+                            >
+                              {item}
+                            </Link>
+                          ))}
+                        </div>
+                      </details>
 
-                    {/* All Products */}
-                    <Link
-                      href="/catalog"
-                      className="px-6 py-4 text-sm font-medium uppercase tracking-wide hover:bg-muted transition-colors border-b border-border/50"
-                      onClick={closeMobileMenu}
-                    >
-                      Semua Produk
-                    </Link>
-                  </div>
-                </SheetContent>
-              </Sheet>
+                      {/* All Products */}
+                      <Link
+                        href="/catalog"
+                        className="px-6 py-4 text-sm font-medium uppercase tracking-wide hover:bg-muted transition-colors border-b border-border/50"
+                        onClick={closeMobileMenu}
+                      >
+                        Semua Produk
+                      </Link>
+                    </div>
+                  </SheetContent>
+                </Sheet>
+              ) : (
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="-ml-2"
+                  aria-label="Open mobile menu"
+                  disabled
+                >
+                  <Menu className="h-5 w-5" strokeWidth={1.5} />
+                </Button>
+              )}
 
               <Button
                 variant="ghost"
