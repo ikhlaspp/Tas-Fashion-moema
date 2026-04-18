@@ -209,6 +209,38 @@ export async function createProductVariants(input: CreateProductVariantsInput) {
     seenColors.add(key);
   }
 
+  // Consistency guard: verify submitted model-level fields match what's already stored for this baseName
+  const existingVariants = await productRepo.getVariantsByBaseName(input.baseName.trim());
+  if (existingVariants.length > 0) {
+    const first = existingVariants[0];
+    // Compare model-level fields — use prefix comparison for SKU since existing rows
+    // may have variant-suffixed SKUs (e.g. "Y2001-GRY" vs submitted "Y2001")
+    const existingModelSku = first.sku.includes("-") ? first.sku.split("-")[0] : first.sku;
+    const mismatch: string[] = [];
+    if (existingModelSku !== input.sku.trim()) mismatch.push("sku");
+    if (first.dimensions !== input.dimensions.trim()) mismatch.push("dimensions");
+    if ((first.category ?? null) !== (input.category ?? null)) mismatch.push("category");
+    if (first.description !== input.description.trim()) mismatch.push("description");
+    if (mismatch.length > 0) {
+      throw new AppError(
+        `Submitted model data does not match existing variants of "${input.baseName}" (${mismatch.join(", ")}).`,
+        400,
+        "VALIDATION_ERROR"
+      );
+    }
+    // Block duplicate colors against existing variants
+    for (const v of input.variants) {
+      const colorKey = v.color.trim().toLowerCase();
+      if (existingVariants.some(e => e.color.toLowerCase() === colorKey)) {
+        throw new AppError(
+          `Color "${v.color}" already exists for model "${input.baseName}".`,
+          400,
+          "VALIDATION_ERROR"
+        );
+      }
+    }
+  }
+
   // Pre-loop validation pass
   for (const v of input.variants) {
     if (v.images.length === 0) {

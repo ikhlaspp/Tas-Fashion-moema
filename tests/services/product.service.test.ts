@@ -115,6 +115,7 @@ describe('Product Service Integration Tests', () => {
       vi.mocked(productRepo.createProduct).mockImplementation(async (p) => ({
         ...p, id: "id", createdAt: "", updatedAt: "",
       } as never));
+      vi.mocked(productRepo.getVariantsByBaseName).mockResolvedValue([]);
     });
 
     it("creates one DB row per variant sharing model-level fields", async () => {
@@ -160,6 +161,56 @@ describe('Product Service Integration Tests', () => {
           ],
         })
       ).rejects.toThrow(/duplicate color/i);
+    });
+  });
+
+  describe("createProductVariants consistency guard", () => {
+    beforeEach(() => {
+      vi.resetAllMocks();
+      vi.mocked(storageService.uploadProductImages).mockResolvedValue(["https://x/1.webp"]);
+      vi.mocked(productRepo.createProduct).mockImplementation(async (p) => ({
+        ...p, id: "id", createdAt: "", updatedAt: "",
+      } as never));
+      // Default: no existing variants
+      vi.mocked(productRepo.getVariantsByBaseName).mockResolvedValue([]);
+    });
+
+    it("rejects when baseName exists with different dimensions", async () => {
+      vi.mocked(productRepo.getVariantsByBaseName).mockResolvedValue([
+        {
+          id: "x", baseName: "Athena", name: "Athena Gray", slug: "athena-gray",
+          sku: "Y2001", dimensions: "ORIGINAL-DIMS", category: "Totes",
+          description: "d", color: "Gray", price: 100, stock: 5,
+          images: [], is_archived: false, createdAt: "", updatedAt: "",
+        },
+      ] as never);
+      const f = new File(["x"], "x.webp");
+      await expect(
+        productService.createProductVariants({
+          baseName: "Athena", sku: "Y2001", dimensions: "DIFFERENT-DIMS",
+          category: "Totes", description: "d",
+          variants: [{ color: "Black", price: 1, stock: 1, images: [f] }],
+        })
+      ).rejects.toThrow(/does not match existing/i);
+    });
+
+    it("rejects when color already exists for baseName", async () => {
+      vi.mocked(productRepo.getVariantsByBaseName).mockResolvedValue([
+        {
+          id: "x", baseName: "Athena", name: "Athena Gray", slug: "athena-gray",
+          sku: "Y2001", dimensions: "30", category: "Totes",
+          description: "d", color: "Gray", price: 100, stock: 5,
+          images: [], is_archived: false, createdAt: "", updatedAt: "",
+        },
+      ] as never);
+      const f = new File(["x"], "x.webp");
+      await expect(
+        productService.createProductVariants({
+          baseName: "Athena", sku: "Y2001", dimensions: "30",
+          category: "Totes", description: "d",
+          variants: [{ color: "Gray", price: 1, stock: 1, images: [f] }],
+        })
+      ).rejects.toThrow(/already exists/i);
     });
   });
 
