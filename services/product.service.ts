@@ -3,6 +3,7 @@ import * as storageService from "./storage.service";
 import slugify from "slugify";
 import { AppError } from "@/lib/errors";
 import { PRODUCT_CATEGORIES } from "@/lib/product-categories";
+import type { Product } from "@/lib/types";
 
 export interface CreateProductInput {
   name: string;           // Full name, e.g., "Joanna Gray"
@@ -208,41 +209,61 @@ export async function createProductVariants(input: CreateProductVariantsInput) {
     seenColors.add(key);
   }
 
-  const created = [];
+  // Pre-loop validation pass
   for (const v of input.variants) {
     if (v.images.length === 0) {
       throw new AppError(`Variant "${v.color}" needs at least one image`, 400, "VALIDATION_ERROR");
     }
-    const normalized = ensurePublicProductShape({
-      name: `${input.baseName} ${v.color}`,
-      baseName: input.baseName,
-      sku: input.sku,
-      color: v.color,
-      dimensions: input.dimensions,
-      description: input.description,
-      category: input.category,
-    });
-    const imageUrls = await storageService.uploadProductImages(
-      v.images,
-      normalized.baseName,
-      normalized.color
-    );
-    const row = await productRepo.createProduct({
-      name: normalized.name,
-      baseName: normalized.baseName,
-      slug: normalized.slug,
-      sku: normalized.sku,
-      color: normalized.color,
-      dimensions: normalized.dimensions,
-      description: normalized.description,
-      category: normalized.category,
-      price: v.price,
-      stock: v.stock,
-      images: imageUrls,
-      is_archived: false,
-    });
-    created.push(row);
   }
+
+  const created: Product[] = [];
+  const uploadedUrls: string[] = [];
+
+  try {
+    for (const v of input.variants) {
+      const normalized = ensurePublicProductShape({
+        name: `${input.baseName} ${v.color}`,
+        baseName: input.baseName,
+        sku: input.sku,
+        color: v.color,
+        dimensions: input.dimensions,
+        description: input.description,
+        category: input.category,
+      });
+      const imageUrls = await storageService.uploadProductImages(
+        v.images,
+        normalized.baseName,
+        normalized.color
+      );
+      uploadedUrls.push(...imageUrls);
+      const row = await productRepo.createProduct({
+        name: normalized.name,
+        baseName: normalized.baseName,
+        slug: normalized.slug,
+        sku: normalized.sku,
+        color: normalized.color,
+        dimensions: normalized.dimensions,
+        description: normalized.description,
+        category: normalized.category,
+        price: v.price,
+        stock: v.stock,
+        images: imageUrls,
+        is_archived: false,
+      });
+      created.push(row);
+    }
+  } catch (error) {
+    // Roll back: delete any images that were already uploaded
+    if (uploadedUrls.length > 0) {
+      await storageService.deleteProductImages(uploadedUrls).catch(() => {});
+    }
+    // Roll back: delete any DB rows that were already created
+    for (const row of created) {
+      await productRepo.deleteProduct(row.id).catch(() => {});
+    }
+    throw error;
+  }
+
   return created;
 }
 
