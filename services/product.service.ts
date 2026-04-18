@@ -3,6 +3,7 @@ import * as storageService from "./storage.service";
 import slugify from "slugify";
 import { AppError } from "@/lib/errors";
 import { PRODUCT_CATEGORIES } from "@/lib/product-categories";
+import { buildVariantSku } from "@/lib/sku";
 import type { Product } from "@/lib/types";
 
 export interface CreateProductInput {
@@ -258,7 +259,7 @@ export async function createProductVariants(input: CreateProductVariantsInput) {
       const normalized = ensurePublicProductShape({
         name: `${input.baseName} ${v.color}`,
         baseName: input.baseName,
-        sku: input.sku,
+        sku: buildVariantSku(input.sku, v.color),
         color: v.color,
         dimensions: input.dimensions,
         description: input.description,

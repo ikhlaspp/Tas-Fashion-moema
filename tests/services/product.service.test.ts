@@ -149,6 +149,21 @@ describe('Product Service Integration Tests', () => {
       ).rejects.toThrow(/at least one variant/i);
     });
 
+    it("suffixes sku with color code for each variant", async () => {
+      const f = new File(["x"], "x.webp");
+      vi.mocked(productRepo.getVariantsByBaseName).mockResolvedValue([]);
+      await productService.createProductVariants({
+        baseName: "Athena", sku: "Y2001", dimensions: "x", category: null, description: "d",
+        variants: [
+          { color: "Gray", price: 1, stock: 1, images: [f] },
+          { color: "Black", price: 1, stock: 1, images: [f] },
+        ],
+      });
+      const calls = vi.mocked(productRepo.createProduct).mock.calls;
+      expect(calls[0][0].sku).toBe("Y2001-GRY");
+      expect(calls[1][0].sku).toBe("Y2001-BLK");
+    });
+
     it("rejects duplicate colors in the same submit", async () => {
       const f = new File(["x"], "x.webp");
       await expect(
