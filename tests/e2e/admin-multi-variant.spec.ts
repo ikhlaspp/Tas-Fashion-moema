@@ -48,10 +48,7 @@ test.describe("Admin Multi-Variant Product Upload", () => {
       await page.getByRole("button", { name: /add color/i }).click();
       await expect(page.getByText(/variant 2/i)).toBeVisible();
 
-      // Pick a different color for variant 2 (second color button in the second variant row)
-      // The second variant's color swatches are inside a container with "Variant 2" heading
-      const variant2Section = page.locator("section").last();
-      // The second set of color buttons appears after "Add color" — pick one that isn't color1
+      // Pick a different color for variant 2 — find a color swatch that wasn't used for variant 1
       const allColorButtons = page.locator("button[title]");
       const count = await allColorButtons.count();
       let color2: string | null = null;
