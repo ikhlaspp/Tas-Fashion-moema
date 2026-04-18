@@ -38,13 +38,15 @@ type VariantImages = Record<number, File[]>;
 type Props = {
   existingBaseNames?: string[];
   colors?: ColorEntry[];
+  sharedByBaseName?: Record<string, { sku: string; dimensions: string; category: string | null; description: string }>;
 };
 
-export function ProductMultiVariantForm({ existingBaseNames = [], colors = [] }: Props) {
+export function ProductMultiVariantForm({ existingBaseNames = [], colors = [], sharedByBaseName = {} }: Props) {
   const [variantImages, setVariantImages] = useState<VariantImages>({});
   const [variantImagePreviews, setVariantImagePreviews] = useState<Record<number, string[]>>({});
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [compressingIndices, setCompressingIndices] = useState<Set<number>>(new Set());
+  const [isLocked, setIsLocked] = useState(false);
 
   const variantImagePreviewsRef = useRef(variantImagePreviews);
   variantImagePreviewsRef.current = variantImagePreviews;
@@ -71,6 +73,21 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [] }:
     });
 
   const { fields, append, remove } = useFieldArray({ control, name: "variants" });
+
+  const watchedBaseName = watch("baseName");
+
+  useEffect(() => {
+    const shared = sharedByBaseName[watchedBaseName?.trim() ?? ""];
+    if (shared) {
+      setValue("sku", shared.sku);
+      setValue("dimensions", shared.dimensions);
+      setValue("category", shared.category ?? "");
+      setValue("description", shared.description);
+      setIsLocked(true);
+    } else {
+      setIsLocked(false);
+    }
+  }, [watchedBaseName, sharedByBaseName, setValue]);
 
   const handleVariantImageChange = useCallback(async (
     idx: number,
@@ -187,6 +204,17 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [] }:
           <p className="text-sm text-muted-foreground">Shared across every color variant below.</p>
         </div>
 
+        {isLocked && (
+          <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 flex items-center justify-between gap-4">
+            <span>
+              Using shared model data from existing variants. Fields are locked — unlock to override (won&apos;t update existing variants).
+            </span>
+            <button type="button" className="underline font-medium shrink-0" onClick={() => setIsLocked(false)}>
+              Unlock
+            </button>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
             <Label htmlFor="baseName" className="text-sm font-medium">Model Name</Label>
@@ -209,13 +237,13 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [] }:
 
           <div className="space-y-2">
             <Label htmlFor="sku" className="text-sm font-medium">SKU / Product Code</Label>
-            <Input id="sku" {...register("sku")} className="h-10" placeholder="e.g. Y2001" />
+            <Input id="sku" {...register("sku")} readOnly={isLocked} className={`h-10 ${isLocked ? "bg-muted cursor-not-allowed" : ""}`} placeholder="e.g. Y2001" />
             {errors.sku && <p className="text-red-500 text-xs font-medium">{errors.sku.message}</p>}
           </div>
 
           <div className="space-y-2">
             <Label htmlFor="dimensions" className="text-sm font-medium">Dimensions</Label>
-            <Input id="dimensions" {...register("dimensions")} className="h-10" placeholder="e.g. 45 cm x 45 cm" />
+            <Input id="dimensions" {...register("dimensions")} readOnly={isLocked} className={`h-10 ${isLocked ? "bg-muted cursor-not-allowed" : ""}`} placeholder="e.g. 45 cm x 45 cm" />
             {errors.dimensions && <p className="text-red-500 text-xs font-medium">{errors.dimensions.message}</p>}
           </div>
 
@@ -224,7 +252,8 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [] }:
             <select
               id="category"
               {...register("category")}
-              className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              disabled={isLocked}
+              className={`flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${isLocked ? "bg-muted cursor-not-allowed" : ""}`}
             >
               <option value="">— Select Category —</option>
               {PRODUCT_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
@@ -237,7 +266,8 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [] }:
           <Textarea
             id="description"
             {...register("description")}
-            className="min-h-[120px] p-4 text-sm resize-y rounded-md"
+            readOnly={isLocked}
+            className={`min-h-[120px] p-4 text-sm resize-y rounded-md ${isLocked ? "bg-muted cursor-not-allowed" : ""}`}
             placeholder="Describe the materials, hardware, and usage context..."
           />
           {errors.description && <p className="text-red-500 text-xs font-medium">{errors.description.message}</p>}

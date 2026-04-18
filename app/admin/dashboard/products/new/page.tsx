@@ -1,15 +1,28 @@
 import { ProductMultiVariantForm } from "@/components/admin/product-multi-variant-form";
-import { getUniqueBaseNames } from "@/services/database/product.repository";
+import { getUniqueBaseNames, getAdminProducts } from "@/services/database/product.repository";
 import { getAllColors } from "@/services/database/color.repository";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 
 export default async function NewProductPage() {
-  const [existingBaseNames, colors] = await Promise.all([
+  const [existingBaseNames, colors, allProducts] = await Promise.all([
     getUniqueBaseNames(),
     getAllColors(),
+    getAdminProducts(),
   ]);
+
+  const sharedByBaseName: Record<string, { sku: string; dimensions: string; category: string | null; description: string }> = {};
+  for (const p of allProducts) {
+    if (p.baseName && !sharedByBaseName[p.baseName]) {
+      sharedByBaseName[p.baseName] = {
+        sku: p.sku,
+        dimensions: p.dimensions,
+        category: p.category,
+        description: p.description,
+      };
+    }
+  }
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
@@ -26,7 +39,7 @@ export default async function NewProductPage() {
       </div>
 
       <div className="bg-background rounded-xl border shadow-sm p-6">
-        <ProductMultiVariantForm existingBaseNames={existingBaseNames} colors={colors} />
+        <ProductMultiVariantForm existingBaseNames={existingBaseNames} colors={colors} sharedByBaseName={sharedByBaseName} />
       </div>
     </div>
   );
