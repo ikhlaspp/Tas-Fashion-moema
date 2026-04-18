@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { gotoCatalog, openFirstProductFromCatalog } from "./helpers/storefront";
+import { gotoCatalog } from "./helpers/storefront";
 
 test.describe("PDP Color Swap", () => {
   test.skip(({ isMobile }) => isMobile, "Color swap smoke is desktop-only");
