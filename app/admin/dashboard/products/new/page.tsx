@@ -1,4 +1,4 @@
-import { ProductForm } from "@/components/admin/product-form";
+import { ProductMultiVariantForm } from "@/components/admin/product-multi-variant-form";
 import { getUniqueBaseNames } from "@/services/database/product.repository";
 import { getAllColors } from "@/services/database/color.repository";
 import Link from "next/link";
@@ -26,7 +26,7 @@ export default async function NewProductPage() {
       </div>
 
       <div className="bg-background rounded-xl border shadow-sm p-6">
-        <ProductForm existingBaseNames={existingBaseNames} colors={colors} />
+        <ProductMultiVariantForm existingBaseNames={existingBaseNames} colors={colors} />
       </div>
     </div>
   );
