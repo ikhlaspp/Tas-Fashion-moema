@@ -2,10 +2,14 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import * as productService from '@/services/product.service';
 import * as productRepo from '@/services/database/product.repository';
 import * as storageService from '@/services/storage.service';
+import type { Product } from '@/lib/types';
 
-// Mock dependencies
+// Mock dependencies - but we'll use vi.importActual for pure functions
 vi.mock('@/services/database/product.repository');
 vi.mock('@/services/storage.service');
+
+// For pure functions (no side effects), import the actual implementation
+let extractSharedModelFields: (variants: Product[]) => { sku: string; dimensions: string; category: string | null; description: string | null } | null;
 
 describe('Product Service Integration Tests', () => {
   const mockFile = new File([''], 'test.jpg', { type: 'image/jpeg' });
@@ -227,5 +231,36 @@ describe('Product Service Integration Tests', () => {
 
         expect(productRepo.updateProduct).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('extractSharedModelFields', () => {
+  beforeEach(async () => {
+    const actual = await vi.importActual<typeof import('@/services/database/product.repository')>('@/services/database/product.repository');
+    extractSharedModelFields = actual.extractSharedModelFields;
+  });
+
+  it('returns the first variant\'s shared fields', () => {
+    const variants = [
+      {
+        id: '1', baseName: 'Athena', name: 'Athena Gray', slug: 'athena-gray',
+        sku: 'Y1', dimensions: '30', category: 'Totes', description: 'd',
+        color: 'Gray', price: 100, stock: 5, images: [], is_archived: false,
+        createdAt: '', updatedAt: '',
+      },
+      {
+        id: '2', baseName: 'Athena', name: 'Athena Black', slug: 'athena-black',
+        sku: 'Y1', dimensions: '30', category: 'Totes', description: 'd',
+        color: 'Black', price: 100, stock: 3, images: [], is_archived: false,
+        createdAt: '', updatedAt: '',
+      },
+    ] as Product[];
+    expect(extractSharedModelFields(variants)).toEqual({
+      sku: 'Y1', dimensions: '30', category: 'Totes', description: 'd',
+    });
+  });
+
+  it('returns null if no variants', () => {
+    expect(extractSharedModelFields([])).toBeNull();
   });
 });
