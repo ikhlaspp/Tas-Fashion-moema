@@ -47,6 +47,7 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [], s
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [compressingIndices, setCompressingIndices] = useState<Set<number>>(new Set());
   const [isLocked, setIsLocked] = useState(false);
+  const wasLockedRef = useRef(false);
 
   const variantImagePreviewsRef = useRef(variantImagePreviews);
   variantImagePreviewsRef.current = variantImagePreviews;
@@ -84,7 +85,15 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [], s
       setValue("category", shared.category ?? "");
       setValue("description", shared.description);
       setIsLocked(true);
+      wasLockedRef.current = true;
     } else {
+      if (wasLockedRef.current) {
+        setValue("sku", "");
+        setValue("dimensions", "");
+        setValue("category", null);
+        setValue("description", "");
+        wasLockedRef.current = false;
+      }
       setIsLocked(false);
     }
   }, [watchedBaseName, sharedByBaseName, setValue]);

@@ -215,7 +215,9 @@ export async function createProductVariants(input: CreateProductVariantsInput) {
     const first = existingVariants[0];
     // Compare model-level fields — use prefix comparison for SKU since existing rows
     // may have variant-suffixed SKUs (e.g. "Y2001-GRY" vs submitted "Y2001")
-    const existingModelSku = first.sku.includes("-") ? first.sku.split("-")[0] : first.sku;
+    const existingModelSku = first.sku.includes("-")
+      ? first.sku.slice(0, first.sku.lastIndexOf("-"))
+      : first.sku;
     const mismatch: string[] = [];
     if (existingModelSku !== input.sku.trim()) mismatch.push("sku");
     if (first.dimensions !== input.dimensions.trim()) mismatch.push("dimensions");

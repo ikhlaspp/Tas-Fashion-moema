@@ -1,16 +1,19 @@
 import { ProductMultiVariantForm } from "@/components/admin/product-multi-variant-form";
-import { getUniqueBaseNames, getAdminProducts } from "@/services/database/product.repository";
+import { getAdminProducts } from "@/services/database/product.repository";
 import { getAllColors } from "@/services/database/color.repository";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 
 export default async function NewProductPage() {
-  const [existingBaseNames, colors, allProducts] = await Promise.all([
-    getUniqueBaseNames(),
+  const [colors, allProducts] = await Promise.all([
     getAllColors(),
     getAdminProducts(),
   ]);
+
+  const existingBaseNames = [...new Set(
+    allProducts.map((p) => p.baseName).filter(Boolean) as string[]
+  )].sort();
 
   const sharedByBaseName: Record<string, { sku: string; dimensions: string; category: string | null; description: string }> = {};
   for (const p of allProducts) {
