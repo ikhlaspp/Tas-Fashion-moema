@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -8,17 +8,18 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { Check, Heart, Share2, X, ChevronLeft, ChevronRight } from "lucide-react";
 import { useCart } from "@/context/cart-context";
 import { useProductNav } from "@/features/products/ProductNavProvider";
-import { Product, ProductVariant } from "@/lib/types";
+import { Product } from "@/lib/types";
 import { colorToHex } from "@/lib/color-map";
 
 interface ProductDetailClientProps {
   product: Product;
+  allVariants: Product[];
   recommendedProducts: Product[];
-  colorVariants: ProductVariant[];
   colorMap?: Record<string, string>;
 }
 
-export function ProductDetailClient({ product, recommendedProducts, colorVariants, colorMap }: ProductDetailClientProps) {
+export function ProductDetailClient({ product, recommendedProducts, allVariants, colorMap }: ProductDetailClientProps) {
+  const [activeVariant, setActiveVariant] = useState<Product>(product);
   const [selectedImageIdx, setSelectedImageIdx] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const { addItem } = useCart();
@@ -28,16 +29,16 @@ export function ProductDetailClient({ product, recommendedProducts, colorVariant
   const mainCtaRef = useRef<HTMLButtonElement>(null);
   const [isMainCtaHidden, setIsMainCtaHidden] = useState(false);
 
-  // Register product info in nav context
+  // Register product info in nav context — updates when active variant changes
   useEffect(() => {
     setProductInfo({
-      name: product.name,
-      price: product.price,
-      image: product.images && product.images.length > 0 ? product.images[0] : "/placeholder-bag.jpg",
-      slug: product.slug,
+      name: activeVariant.name,
+      price: activeVariant.price,
+      image: activeVariant.images && activeVariant.images.length > 0 ? activeVariant.images[0] : "/placeholder-bag.jpg",
+      slug: activeVariant.slug,
     });
     return () => setProductInfo(null);
-  }, [product, setProductInfo]);
+  }, [activeVariant, setProductInfo]);
 
   // IntersectionObserver for recommendation section
   useEffect(() => {
@@ -74,18 +75,24 @@ export function ProductDetailClient({ product, recommendedProducts, colorVariant
     return () => observer.disconnect();
   }, []);
 
+  const handleColorSwap = useCallback((next: Product) => {
+    setActiveVariant(next);
+    setSelectedImageIdx(0);
+    window.history.replaceState(null, "", `/product/${next.slug}`);
+  }, []);
+
   const handleAddToBag = () => {
     addItem({
-      id: product.id,
-      name: product.name,
-      price: product.price,
-      image: product.images && product.images.length > 0 ? product.images[0] : "/placeholder-bag.jpg",
-      color: product.color,
-      slug: product.slug
+      id: activeVariant.id,
+      name: activeVariant.name,
+      price: activeVariant.price,
+      image: activeVariant.images && activeVariant.images.length > 0 ? activeVariant.images[0] : "/placeholder-bag.jpg",
+      color: activeVariant.color,
+      slug: activeVariant.slug
     });
   };
 
-  const images = product.images && product.images.length > 0 ? product.images : ["/placeholder-bag.jpg"];
+  const images = activeVariant.images && activeVariant.images.length > 0 ? activeVariant.images : ["/placeholder-bag.jpg"];
 
   // Carousel scroll helpers
   const scrollCarousel = (direction: "left" | "right") => {
@@ -101,11 +108,11 @@ export function ProductDetailClient({ product, recommendedProducts, colorVariant
     <>
       {/* Fullscreen Overlay */}
       {isFullscreen && (
-        <div 
+        <div
           className="fixed inset-0 z-[var(--z-fullscreen)] bg-black/95 flex items-center justify-center p-4 md:p-12 cursor-zoom-out"
           onClick={() => setIsFullscreen(false)}
         >
-          <button 
+          <button
             className="absolute top-4 right-4 md:top-8 md:right-8 text-white/70 hover:text-white transition-colors"
             onClick={() => setIsFullscreen(false)}
             aria-label="Close fullscreen"
@@ -113,11 +120,11 @@ export function ProductDetailClient({ product, recommendedProducts, colorVariant
             <X className="w-8 h-8 md:w-10 md:h-10" />
           </button>
           <div className="relative w-full h-full max-w-6xl mx-auto">
-            <Image 
-              src={images[selectedImageIdx]} 
-              alt={`${product.name} fullscreen view`} 
-              fill 
-              className="object-contain" 
+            <Image
+              src={images[selectedImageIdx]}
+              alt={`${activeVariant.name} fullscreen view`}
+              fill
+              className="object-contain"
             />
           </div>
         </div>
@@ -131,17 +138,17 @@ export function ProductDetailClient({ product, recommendedProducts, colorVariant
            <div className="order-2 md:order-1 relative">
              <div className="flex md:flex-col gap-3 overflow-x-auto md:overflow-y-auto md:max-h-[80vh] [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none] shrink-0 md:w-24 pb-2 md:pb-0">
                 {images.map((img, idx) => (
-                  <button 
-                    key={idx} 
+                  <button
+                    key={idx}
                     onClick={() => setSelectedImageIdx(idx)}
                     className={`relative shrink-0 w-20 md:w-full border-2 transition-colors overflow-hidden ${selectedImageIdx === idx ? 'border-primary' : 'border-transparent hover:border-gray-300'}`}
                   >
-                    <Image 
-                      src={img} 
-                      alt={`${product.name} thumbnail ${idx + 1}`} 
+                    <Image
+                      src={img}
+                      alt={`${activeVariant.name} thumbnail ${idx + 1}`}
                       width={100}
                       height={125}
-                      className="w-full h-auto block" 
+                      className="w-full h-auto block"
                     />
                   </button>
                 ))}
@@ -151,20 +158,20 @@ export function ProductDetailClient({ product, recommendedProducts, colorVariant
                 <div className="md:hidden absolute right-0 top-0 bottom-2 w-8 bg-gradient-to-l from-white to-transparent pointer-events-none" />
               )}
            </div>
-           
+
            {/* Main Image */}
-           <button 
+           <button
               className="order-1 md:order-2 flex-1 cursor-zoom-in group overflow-hidden"
               onClick={() => setIsFullscreen(true)}
               title="Click to view full screen"
             >
-              <Image 
-                src={images[selectedImageIdx]} 
-                alt={`${product.name} main view`} 
+              <Image
+                src={images[selectedImageIdx]}
+                alt={`${activeVariant.name} main view`}
                 width={800}
                 height={1000}
                 priority
-                className="w-full h-auto block transition-transform duration-500" 
+                className="w-full h-auto block transition-transform duration-500"
               />
             </button>
          </div>
@@ -172,27 +179,29 @@ export function ProductDetailClient({ product, recommendedProducts, colorVariant
         {/* Right: Product Info (Sticky) */}
         <div className="lg:w-[35%] lg:sticky lg:top-24 h-fit space-y-8">
           <div>
-            <h1 className="text-3xl font-medium uppercase tracking-wide mb-2">{product.name}</h1>
-            <p className="text-xl text-muted-foreground">Rp {product.price.toLocaleString("id-ID")}</p>
+            <h1 className="text-3xl font-medium uppercase tracking-wide mb-2">{activeVariant.name}</h1>
+            <p className="text-xl text-muted-foreground">Rp {activeVariant.price.toLocaleString("id-ID")}</p>
           </div>
 
-          {/* Color Selection — dynamic variants from DB */}
-          {colorVariants.length > 0 && (
+          {/* Color Selection — shallow-routed swatches */}
+          {allVariants.length > 0 && (
             <div>
               <span className="text-xs font-bold uppercase tracking-widest block mb-3">
-                Color: {product.color}
+                Color: {activeVariant.color}
               </span>
               <div className="flex gap-3">
-                {colorVariants.map((variant) => {
-                  const isActive = variant.slug === product.slug;
+                {allVariants.map((variant) => {
+                  const isActive = variant.slug === activeVariant.slug;
                   const hex = colorMap ? (colorMap[variant.color] ?? '#d4c4b7') : colorToHex(variant.color);
                   const isDark = hex < "#888888";
                   return (
-                    <Link
+                    <button
                       key={variant.id}
-                      href={`/product/${variant.slug}`}
+                      type="button"
                       title={variant.color}
                       aria-label={variant.color}
+                      aria-pressed={isActive}
+                      onClick={() => handleColorSwap(variant)}
                       className={`h-8 w-8 rounded-full border border-gray-300 flex items-center justify-center transition-all shrink-0 ${
                         isActive ? 'ring-2 ring-offset-2 ring-foreground' : 'hover:scale-110'
                       }`}
@@ -201,7 +210,7 @@ export function ProductDetailClient({ product, recommendedProducts, colorVariant
                       {isActive && (
                         <Check className={`w-4 h-4 ${isDark ? 'text-white' : 'text-black'}`} />
                       )}
-                    </Link>
+                    </button>
                   );
                 })}
               </div>
@@ -321,8 +330,8 @@ export function ProductDetailClient({ product, recommendedProducts, colorVariant
       >
         <div className="container flex items-center justify-between py-3 gap-4">
           <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-widest truncate">{product.name}</p>
-            <p className="text-xs text-muted-foreground">Rp {product.price.toLocaleString("id-ID")}</p>
+            <p className="text-xs font-bold uppercase tracking-widest truncate">{activeVariant.name}</p>
+            <p className="text-xs text-muted-foreground">Rp {activeVariant.price.toLocaleString("id-ID")}</p>
           </div>
           <Button
             size="sm"

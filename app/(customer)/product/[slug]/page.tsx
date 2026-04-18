@@ -3,7 +3,6 @@ import { ProductDetailClient } from "@/components/product/product-detail-client"
 import Link from "next/link";
 import { getProductBySlug, getRecommendedProducts, getVariantsByBaseName } from "@/services/database/product.repository";
 import { getAllColors, colorsToMap } from "@/services/database/color.repository";
-import { groupProductsByBaseName } from "@/lib/product-utils";
 import { Metadata } from "next";
 import { siteConfig } from "@/lib/site-config";
 
@@ -65,7 +64,7 @@ export default async function ProductDetailPage({ params }: Props) {
     getVariantsByBaseName(product.baseName),
     getAllColors(),
   ]);
-  const colorVariants = groupProductsByBaseName(allVariants)[0]?.variants ?? [];
+  const allVariantProducts = allVariants; // already Product[]
   const colorMap = colorsToMap(colors);
 
   const jsonLd = {
@@ -105,7 +104,7 @@ export default async function ProductDetailPage({ params }: Props) {
         <span className="text-foreground font-bold truncate min-w-0">{product.name}</span>
       </div>
 
-      <ProductDetailClient product={product} recommendedProducts={recommendedProducts} colorVariants={colorVariants} colorMap={colorMap} />
+      <ProductDetailClient product={product} recommendedProducts={recommendedProducts} allVariants={allVariantProducts} colorMap={colorMap} />
     </div>
   );
 }
