@@ -1,7 +1,7 @@
 // components/admin/product-multi-variant-form.tsx
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -44,7 +44,18 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [] }:
   const [variantImages, setVariantImages] = useState<VariantImages>({});
   const [variantImagePreviews, setVariantImagePreviews] = useState<Record<number, string[]>>({});
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [isCompressing, setIsCompressing] = useState(false);
+  const [compressingIndices, setCompressingIndices] = useState<Set<number>>(new Set());
+
+  const variantImagePreviewsRef = useRef(variantImagePreviews);
+  variantImagePreviewsRef.current = variantImagePreviews;
+
+  useEffect(() => {
+    return () => {
+      Object.values(variantImagePreviewsRef.current).flat().forEach(url => {
+        if (url.startsWith("blob:")) URL.revokeObjectURL(url);
+      });
+    };
+  }, []); // empty deps — runs cleanup on unmount using ref for latest value
 
   const { register, control, handleSubmit, setValue, watch, formState: { errors, isSubmitting } } =
     useForm<FormData>({
@@ -66,7 +77,7 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [] }:
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
     if (!e.target.files || e.target.files.length === 0) return;
-    setIsCompressing(true);
+    setCompressingIndices(prev => new Set(prev).add(idx));
     try {
       const arr = Array.from(e.target.files);
       const results = await resizeImagesForUpload(arr);
@@ -81,7 +92,7 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [] }:
         [idx]: [...(prev[idx] ?? []), ...newPreviews],
       }));
     } finally {
-      setIsCompressing(false);
+      setCompressingIndices(prev => { const next = new Set(prev); next.delete(idx); return next; });
       e.target.value = "";
     }
   }, []);
@@ -101,6 +112,27 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [] }:
       };
     });
   }, []);
+
+  const removeVariant = useCallback((idx: number) => {
+    // Revoke blob URLs for the variant being removed
+    (variantImagePreviews[idx] ?? []).forEach(url => {
+      if (url.startsWith("blob:")) URL.revokeObjectURL(url);
+    });
+    // Reindex: shift all keys above idx down by 1
+    const reindex = <T,>(map: Record<number, T>): Record<number, T> => {
+      const next: Record<number, T> = {};
+      Object.keys(map).forEach(k => {
+        const n = Number(k);
+        if (n < idx) next[n] = map[n];
+        else if (n > idx) next[n - 1] = map[n];
+        // n === idx is dropped
+      });
+      return next;
+    };
+    setVariantImages(prev => reindex(prev));
+    setVariantImagePreviews(prev => reindex(prev));
+    remove(idx);
+  }, [remove, variantImages, variantImagePreviews]);
 
   const onSubmit = async (data: FormData) => {
     setErrorMsg(null);
@@ -243,7 +275,7 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [] }:
                       type="button"
                       variant="ghost"
                       size="sm"
-                      onClick={() => remove(idx)}
+                      onClick={() => removeVariant(idx)}
                       aria-label={`Remove variant ${idx + 1}`}
                     >
                       <Trash2 className="w-4 h-4" />
@@ -351,9 +383,9 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [] }:
                     <label className={`
                       flex flex-col items-center justify-center aspect-3/4 border-2 border-dashed border-muted-foreground/25 rounded-md
                       cursor-pointer hover:bg-muted/50 hover:border-muted-foreground/50 transition-colors group
-                      ${isCompressing ? "pointer-events-none opacity-50" : ""}
+                      ${compressingIndices.has(idx) ? "pointer-events-none opacity-50" : ""}
                     `}>
-                      {isCompressing ? (
+                      {compressingIndices.has(idx) ? (
                         <Loader2 className="w-5 h-5 text-muted-foreground animate-spin" />
                       ) : (
                         <>
@@ -366,7 +398,7 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [] }:
                         multiple
                         accept="image/*"
                         className="hidden"
-                        disabled={isCompressing}
+                        disabled={compressingIndices.has(idx)}
                         onChange={(e) => handleVariantImageChange(idx, e)}
                       />
                     </label>
@@ -381,10 +413,10 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [] }:
       <div className="pt-6 border-t flex justify-end gap-4">
         <Button
           type="submit"
-          disabled={isSubmitting || isCompressing}
+          disabled={isSubmitting || compressingIndices.size > 0}
           className="w-full sm:w-auto h-10 px-8 rounded-md font-medium transition-all"
         >
-          {isCompressing
+          {compressingIndices.size > 0
             ? "Compressing Images..."
             : isSubmitting
               ? "Saving..."
