@@ -3,8 +3,8 @@ import { ProductDetailClient } from "@/components/product/product-detail-client"
 import Link from "next/link";
 import { getProductBySlug, getRecommendedProducts, getVariantsByBaseName } from "@/services/database/product.repository";
 import { getAllColors, colorsToMap } from "@/services/database/color.repository";
+import { buildProductGroupJsonLd } from "@/lib/structured-data";
 import { Metadata } from "next";
-import { siteConfig } from "@/lib/site-config";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -67,25 +67,7 @@ export default async function ProductDetailPage({ params }: Props) {
   const allVariantProducts = allVariants; // already Product[]
   const colorMap = colorsToMap(colors);
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Product",
-    "name": product.name,
-    "image": product.images,
-    "description": product.description,
-    "sku": product.sku,
-    "brand": {
-      "@type": "Brand",
-      "name": "MOEMA"
-    },
-    "offers": {
-      "@type": "Offer",
-      "priceCurrency": "IDR",
-      "price": product.price,
-      "availability": product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
-      "url": `${siteConfig.url}/product/${product.slug}`
-    }
-  };
+  const jsonLd = buildProductGroupJsonLd(product, allVariantProducts);
 
   return (
     <div className="container pt-12 pb-24">
