@@ -166,7 +166,13 @@ function diffFields(existing: Product, csvRow: CsvRow) {
 async function executeMatch(model: string, m: FolderMatch): Promise<ExecuteResult> {
   const { canonicalColor, csvRow, imagePaths } = m;
   const baseName = model.trim();
-  const existingVariants = await productRepo.getVariantsByBaseName(baseName);
+  // Use supabaseAdmin directly — public client blocked by RLS in CLI context.
+  // Include archived variants so we unarchive instead of creating duplicates.
+  const { data: existingData } = await supabaseAdmin
+    .from("Product")
+    .select("*")
+    .eq("baseName", baseName);
+  const existingVariants = (existingData ?? []) as Product[];
   const existing = existingVariants.find(
     (v) => v.color.trim().toLowerCase() === canonicalColor.toLowerCase()
   );
@@ -192,6 +198,7 @@ async function executeMatch(model: string, m: FolderMatch): Promise<ExecuteResul
     await productRepo.updateProduct(existing.id, {
       ...fieldDiff,
       ...(imageUrls ? { images: imageUrls } : {}),
+      is_archived: false,
     });
     console.log(`  updated fields: ${Object.keys(fieldDiff).join(", ") || "(none)"}${imageUrls ? " + images" : ""}`);
     return { color: canonicalColor, outcome: "updated" };
