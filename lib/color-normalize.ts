@@ -7,10 +7,31 @@ export const COLOR_ALIASES: Record<string, string> = {
   chocolate: "Chocolate",
 };
 
-export function normalizeColor(_raw: string): string {
-  throw new Error("not implemented");
+function titleCaseWord(word: string): string {
+  if (!word) return word;
+  return word[0].toUpperCase() + word.slice(1).toLowerCase();
 }
 
-export function colorFromFolder(_folderName: string, _modelFirstWord: string): string {
-  throw new Error("not implemented");
+function applyAlias(word: string): string {
+  const lower = word.toLowerCase();
+  return COLOR_ALIASES[lower] ?? titleCaseWord(word);
+}
+
+export function normalizeColor(raw: string): string {
+  const cleaned = raw.trim().replace(/\s+/g, " ");
+  if (!cleaned) return "";
+  return cleaned
+    .split(" ")
+    .map(applyAlias)
+    .join(" ");
+}
+
+export function colorFromFolder(folderName: string, modelFirstWord: string): string {
+  const cleaned = folderName.trim().replace(/\s+/g, " ");
+  const lowerFolder = cleaned.toLowerCase();
+  const lowerModel = modelFirstWord.trim().toLowerCase();
+  const stripped = lowerFolder.startsWith(lowerModel + " ")
+    ? cleaned.slice(modelFirstWord.length).trim()
+    : cleaned;
+  return normalizeColor(stripped);
 }
