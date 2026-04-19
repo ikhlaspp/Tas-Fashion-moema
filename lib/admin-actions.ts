@@ -44,6 +44,74 @@ const updateProductSchema = baseProductSchema.extend({
   { message: "At least one product image is required" }
 );
 
+const variantItemSchema = z.object({
+  color: trimmedString("Color is required for each variant"),
+  price: z.preprocess((a) => parseInt(z.string().parse(a), 10), z.number().int().positive("Price must be positive")),
+  stock: z.preprocess((a) => parseInt(z.string().parse(a), 10), z.number().int().nonnegative("Stock cannot be negative")),
+  images: z.array(z.instanceof(File)).min(1, "Each variant needs at least one image"),
+});
+
+const createProductVariantsSchema = z.object({
+  baseName: trimmedString("Model name is required"),
+  sku: trimmedString("SKU is required"),
+  dimensions: trimmedString("Dimensions are required"),
+  category: z.preprocess((value) => {
+    if (typeof value !== "string") return null;
+    const n = value.trim();
+    return n === "" ? null : n;
+  }, productCategorySchema.nullable().default(null)),
+  description: trimmedString("Description is required"),
+  variants: z.array(variantItemSchema).min(1, "Add at least one color variant"),
+});
+
+export async function createProductVariantsAction(formData: FormData) {
+  const authError = await requireAdminSession();
+  if (authError) return authError;
+
+  const baseName = formData.get("baseName") as string;
+  const sku = formData.get("sku") as string;
+  const dimensions = formData.get("dimensions") as string;
+  const category = (formData.get("category") as string) || null;
+  const description = formData.get("description") as string;
+  const variantsJson = formData.get("variantsMeta") as string;
+
+  let variantsMeta: Array<{ color: string; price: string; stock: string }> = [];
+  try {
+    variantsMeta = JSON.parse(variantsJson);
+  } catch {
+    return { success: false, error: "Invalid variant data." };
+  }
+
+  const variants = variantsMeta.map((meta, i) => ({
+    color: meta.color,
+    price: meta.price,
+    stock: meta.stock,
+    images: (formData.getAll(`variant-${i}-images`) as File[]).filter(f => f.size > 0),
+  }));
+
+  const parsed = createProductVariantsSchema.safeParse({
+    baseName, sku, dimensions, category, description, variants,
+  });
+
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0].message };
+  }
+
+  try {
+    await productService.createProductVariants(parsed.data);
+  } catch (error: unknown) {
+    console.error(error);
+    if (error instanceof AppError) return { success: false, error: error.message };
+    if (error instanceof Error) return { success: false, error: error.message || "Failed to create variants." };
+    return { success: false, error: "Failed to create variants." };
+  }
+
+  revalidatePath("/admin/dashboard/products");
+  revalidatePath("/catalog");
+  revalidatePath("/");
+  return { success: true };
+}
+
 // Zod schema for order status update
 const orderStatusSchema = z.object({
   orderId: z.string(),

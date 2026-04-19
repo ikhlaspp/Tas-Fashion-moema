@@ -3,6 +3,8 @@ import * as storageService from "./storage.service";
 import slugify from "slugify";
 import { AppError } from "@/lib/errors";
 import { PRODUCT_CATEGORIES } from "@/lib/product-categories";
+import { buildVariantSku } from "@/lib/sku";
+import type { Product } from "@/lib/types";
 
 export interface CreateProductInput {
   name: string;           // Full name, e.g., "Joanna Gray"
@@ -178,6 +180,126 @@ export async function deleteProduct(id: string) {
 
   // 2. Delete from DB
   await productRepo.deleteProduct(id);
+}
+
+export interface CreateProductVariantsInput {
+  baseName: string;
+  sku: string;
+  dimensions: string;
+  category: string | null;
+  description: string;
+  variants: Array<{
+    color: string;
+    price: number;
+    stock: number;
+    images: File[];
+  }>;
+}
+
+export async function createProductVariants(input: CreateProductVariantsInput) {
+  if (input.variants.length === 0) {
+    throw new AppError("At least one variant is required", 400, "VALIDATION_ERROR");
+  }
+
+  const seenColors = new Set<string>();
+  for (const v of input.variants) {
+    const key = v.color.trim().toLowerCase();
+    if (seenColors.has(key)) {
+      throw new AppError(`Duplicate color in submission: ${v.color}`, 400, "VALIDATION_ERROR");
+    }
+    seenColors.add(key);
+  }
+
+  // Consistency guard: verify submitted model-level fields match what's already stored for this baseName
+  const existingVariants = await productRepo.getVariantsByBaseName(input.baseName.trim());
+  if (existingVariants.length > 0) {
+    const first = existingVariants[0];
+    // Compare model-level fields — use prefix comparison for SKU since existing rows
+    // may have variant-suffixed SKUs (e.g. "Y2001-GRY" vs submitted "Y2001")
+    const existingModelSku = first.sku.includes("-")
+      ? first.sku.slice(0, first.sku.lastIndexOf("-"))
+      : first.sku;
+    const mismatch: string[] = [];
+    if (existingModelSku !== input.sku.trim()) mismatch.push("sku");
+    if (first.dimensions !== input.dimensions.trim()) mismatch.push("dimensions");
+    if ((first.category ?? null) !== (input.category ?? null)) mismatch.push("category");
+    if (first.description !== input.description.trim()) mismatch.push("description");
+    if (mismatch.length > 0) {
+      throw new AppError(
+        `Submitted model data does not match existing variants of "${input.baseName}" (${mismatch.join(", ")}).`,
+        400,
+        "VALIDATION_ERROR"
+      );
+    }
+    // Block duplicate colors against existing variants
+    for (const v of input.variants) {
+      const colorKey = v.color.trim().toLowerCase();
+      if (existingVariants.some(e => e.color.toLowerCase() === colorKey)) {
+        throw new AppError(
+          `Color "${v.color}" already exists for model "${input.baseName}".`,
+          400,
+          "VALIDATION_ERROR"
+        );
+      }
+    }
+  }
+
+  // Pre-loop validation pass
+  for (const v of input.variants) {
+    if (v.images.length === 0) {
+      throw new AppError(`Variant "${v.color}" needs at least one image`, 400, "VALIDATION_ERROR");
+    }
+  }
+
+  const created: Product[] = [];
+  const uploadedUrls: string[] = [];
+
+  try {
+    for (const v of input.variants) {
+      const normalized = ensurePublicProductShape({
+        name: `${input.baseName} ${v.color}`,
+        baseName: input.baseName,
+        sku: buildVariantSku(input.sku, v.color),
+        color: v.color,
+        dimensions: input.dimensions,
+        description: input.description,
+        category: input.category,
+      });
+      const imageUrls = await storageService.uploadProductImages(
+        v.images,
+        normalized.baseName,
+        normalized.color
+      );
+      uploadedUrls.push(...imageUrls);
+      const row = await productRepo.createProduct({
+        name: normalized.name,
+        baseName: normalized.baseName,
+        slug: normalized.slug,
+        sku: normalized.sku,
+        color: normalized.color,
+        dimensions: normalized.dimensions,
+        description: normalized.description,
+        category: normalized.category,
+        price: v.price,
+        stock: v.stock,
+        images: imageUrls,
+        is_archived: false,
+      });
+      created.push(row);
+    }
+  } catch (error) {
+    // Roll back: delete any images that were already uploaded
+    if (uploadedUrls.length > 0) {
+      await storageService.deleteProductImages(uploadedUrls).catch(() => {});
+    }
+    // Roll back: delete any DB rows that were already created
+    for (const row of created) {
+      await productRepo.deleteProduct(row.id).catch(() => {});
+    }
+    throw error;
+  }
+
+  return created;
 }
 
 export async function archiveProduct(id: string) {

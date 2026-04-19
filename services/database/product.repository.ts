@@ -239,3 +239,19 @@ export async function unarchiveProduct(id: string): Promise<void> {
     throw new AppError("Failed to unarchive product", 500, "DATABASE_ERROR");
   }
 }
+
+export function extractSharedModelFields(variants: Product[]) {
+  if (variants.length === 0) return null;
+  const first = variants[0];
+  return {
+    sku: first.sku,
+    dimensions: first.dimensions,
+    category: first.category,
+    description: first.description,
+  };
+}
+
+export async function getSharedModelFieldsByBaseName(baseName: string) {
+  const variants = await getVariantsByBaseName(baseName);
+  return extractSharedModelFields(variants);
+}
