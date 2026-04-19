@@ -157,7 +157,7 @@ function diffFields(existing: Product, csvRow: CsvRow) {
   if (existing.price !== desired.price) changed.price = desired.price;
   if (existing.stock !== desired.stock) changed.stock = desired.stock;
   if (existing.dimensions !== desired.dimensions) changed.dimensions = desired.dimensions;
-  if (desired.description && existing.description !== desired.description) {
+  if (csvRow.description !== null && existing.description !== desired.description) {
     changed.description = desired.description;
   }
   return changed;
