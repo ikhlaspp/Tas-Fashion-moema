@@ -163,16 +163,13 @@ function diffFields(existing: Product, csvRow: CsvRow) {
   return changed;
 }
 
-async function executeMatch(model: string, m: FolderMatch): Promise<ExecuteResult> {
+async function executeMatch(
+  model: string,
+  m: FolderMatch,
+  existingVariants: Product[]
+): Promise<ExecuteResult> {
   const { canonicalColor, csvRow, imagePaths } = m;
   const baseName = model.trim();
-  // Use supabaseAdmin directly — public client blocked by RLS in CLI context.
-  // Include archived variants so we unarchive instead of creating duplicates.
-  const { data: existingData } = await supabaseAdmin
-    .from("Product")
-    .select("*")
-    .eq("baseName", baseName);
-  const existingVariants = (existingData ?? []) as Product[];
   const existing = existingVariants.find(
     (v) => v.color.trim().toLowerCase() === canonicalColor.toLowerCase()
   );
@@ -256,10 +253,18 @@ async function main() {
     return;
   }
 
+  // Use supabaseAdmin directly — public client blocked by RLS in CLI context.
+  // Include archived variants so we unarchive instead of creating duplicates.
+  const { data: existingData } = await supabaseAdmin
+    .from("Product")
+    .select("*")
+    .eq("baseName", args.model.trim());
+  const existingVariants = (existingData ?? []) as Product[];
+
   const results: ExecuteResult[] = [];
   for (const m of matches) {
     try {
-      results.push(await executeMatch(args.model, m));
+      results.push(await executeMatch(args.model, m, existingVariants));
     } catch (e) {
       const err = e instanceof Error ? e.message : String(e);
       results.push({ color: m.canonicalColor, outcome: "skipped", error: err });

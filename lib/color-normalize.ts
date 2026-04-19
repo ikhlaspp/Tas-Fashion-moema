@@ -31,7 +31,7 @@ export function colorFromFolder(folderName: string, modelFirstWord: string): str
   const lowerFolder = cleaned.toLowerCase();
   const lowerModel = modelFirstWord.trim().toLowerCase();
   const stripped = lowerFolder.startsWith(lowerModel + " ")
-    ? cleaned.slice(modelFirstWord.length).trim()
+    ? cleaned.slice(lowerModel.length).trim()
     : cleaned;
   return normalizeColor(stripped);
 }
