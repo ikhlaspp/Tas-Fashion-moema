@@ -3,6 +3,17 @@ import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { parseSheetCsv, filterByFirstWord, type CsvRow } from "@/lib/csv-parse";
 import { colorFromFolder, normalizeColor } from "@/lib/color-normalize";
+import { supabaseAdmin } from "@/lib/supabase";
+import { compressWithSharp } from "@/lib/sharp-compress";
+import { generateStoragePath } from "@/lib/image-utils";
+import { AppError } from "@/lib/errors";
+import * as productRepo from "@/services/database/product.repository";
+import { buildVariantSku } from "@/lib/sku";
+import slugify from "slugify";
+import * as storageService from "@/services/storage.service";
+import type { Product } from "@/lib/types";
+
+const BUCKET_NAME = "product-images";
 
 type Args = { model: string; imagesDir: string; execute: boolean; csv: string };
 
@@ -102,6 +113,118 @@ function printPlan(model: string, csvRows: CsvRow[], matches: FolderMatch[], exe
   }
 }
 
+async function uploadImagesFromDisk(
+  filePaths: string[],
+  baseName: string,
+  color: string,
+  startIndex = 0
+): Promise<string[]> {
+  const urls: string[] = [];
+  for (let i = 0; i < filePaths.length; i++) {
+    const abs = filePaths[i];
+    const buffer = await readFile(abs);
+    const compressed = await compressWithSharp(buffer);
+    const storagePath = generateStoragePath(baseName, color, startIndex + i);
+
+    const { data, error } = await supabaseAdmin.storage
+      .from(BUCKET_NAME)
+      .upload(storagePath, compressed, {
+        cacheControl: "31536000",
+        contentType: "image/webp",
+        upsert: true,
+      });
+    if (error) {
+      throw new AppError(`Upload failed for ${abs}: ${error.message}`, 500, "STORAGE_ERROR");
+    }
+    const { data: pub } = supabaseAdmin.storage.from(BUCKET_NAME).getPublicUrl(data.path);
+    urls.push(pub.publicUrl);
+    console.log(`  uploaded ${path.basename(abs)} → ${storagePath}`);
+  }
+  return urls;
+}
+
+type ExecuteOutcome = "created" | "updated" | "skipped";
+type ExecuteResult = { color: string; outcome: ExecuteOutcome; error?: string };
+
+function diffFields(existing: Product, csvRow: CsvRow) {
+  const desired = {
+    price: csvRow.price,
+    stock: csvRow.stock,
+    dimensions: csvRow.dimensions,
+    description: csvRow.description ?? existing.description,
+  };
+  const changed: Partial<typeof desired> = {};
+  if (existing.price !== desired.price) changed.price = desired.price;
+  if (existing.stock !== desired.stock) changed.stock = desired.stock;
+  if (existing.dimensions !== desired.dimensions) changed.dimensions = desired.dimensions;
+  if (desired.description && existing.description !== desired.description) {
+    changed.description = desired.description;
+  }
+  return changed;
+}
+
+async function executeMatch(model: string, m: FolderMatch): Promise<ExecuteResult> {
+  const { canonicalColor, csvRow, imagePaths } = m;
+  const baseName = model.trim();
+  const existingVariants = await productRepo.getVariantsByBaseName(baseName);
+  const existing = existingVariants.find(
+    (v) => v.color.trim().toLowerCase() === canonicalColor.toLowerCase()
+  );
+
+  if (existing) {
+    console.log(`\n[update] ${canonicalColor} (id: ${existing.id})`);
+    const fieldDiff = diffFields(existing, csvRow);
+    let imageUrls: string[] | undefined;
+
+    if (imagePaths.length > 0) {
+      console.log(`  replacing ${existing.images.length} image(s) with ${imagePaths.length} new`);
+      await storageService.deleteProductImages(existing.images);
+      imageUrls = await uploadImagesFromDisk(imagePaths, baseName, canonicalColor);
+    } else {
+      console.log(`  no images in folder — keeping existing ${existing.images.length}`);
+    }
+
+    if (Object.keys(fieldDiff).length === 0 && !imageUrls) {
+      console.log(`  no changes`);
+      return { color: canonicalColor, outcome: "skipped", error: "no diff" };
+    }
+
+    await productRepo.updateProduct(existing.id, {
+      ...fieldDiff,
+      ...(imageUrls ? { images: imageUrls } : {}),
+    });
+    console.log(`  updated fields: ${Object.keys(fieldDiff).join(", ") || "(none)"}${imageUrls ? " + images" : ""}`);
+    return { color: canonicalColor, outcome: "updated" };
+  }
+
+  console.log(`\n[create] ${canonicalColor}`);
+  if (imagePaths.length === 0) {
+    return { color: canonicalColor, outcome: "skipped", error: "no images in folder" };
+  }
+
+  const imageUrls = await uploadImagesFromDisk(imagePaths, baseName, canonicalColor);
+  const name = `${baseName} ${canonicalColor}`;
+  const slug = slugify(name, { lower: true, strict: true });
+  const sku = buildVariantSku(csvRow.sku, canonicalColor);
+
+  await productRepo.createProduct({
+    name,
+    baseName,
+    slug,
+    sku,
+    color: canonicalColor,
+    dimensions: csvRow.dimensions,
+    description: csvRow.description ?? "",
+    category: null,
+    price: csvRow.price,
+    stock: csvRow.stock,
+    images: imageUrls,
+    is_archived: false,
+  });
+
+  return { color: canonicalColor, outcome: "created" };
+}
+
 async function main() {
   const args = parseArgs(process.argv.slice(2));
   const csvText = await readFile(args.csv, "utf8");
@@ -126,7 +249,21 @@ async function main() {
     return;
   }
 
-  console.log(`\n(execute path not wired yet — Task 5+)`);
+  const results: ExecuteResult[] = [];
+  for (const m of matches) {
+    try {
+      results.push(await executeMatch(args.model, m));
+    } catch (e) {
+      const err = e instanceof Error ? e.message : String(e);
+      results.push({ color: m.canonicalColor, outcome: "skipped", error: err });
+      console.error(`  ERROR on ${m.canonicalColor}: ${err}`);
+    }
+  }
+
+  console.log(`\nSummary:`);
+  for (const r of results) {
+    console.log(`  ${r.color}: ${r.outcome}${r.error ? ` (${r.error})` : ""}`);
+  }
 }
 
 main().catch((e) => {
