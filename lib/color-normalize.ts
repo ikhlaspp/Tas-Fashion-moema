@@ -27,7 +27,8 @@ export function normalizeColor(raw: string): string {
 }
 
 export function colorFromFolder(folderName: string, modelFirstWord: string): string {
-  const cleaned = folderName.trim().replace(/\s+/g, " ");
+  // Normalize hyphens/underscores to spaces to handle both "Hazel Gold" and "hazel-gold" formats
+  const cleaned = folderName.trim().replace(/[-_]/g, " ").replace(/\s+/g, " ");
   const lowerFolder = cleaned.toLowerCase();
   const lowerModel = modelFirstWord.trim().toLowerCase();
   const stripped = lowerFolder.startsWith(lowerModel + " ")

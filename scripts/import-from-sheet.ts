@@ -64,6 +64,7 @@ async function matchFolders(imagesDir: string, model: string, csvRows: CsvRow[])
 
   for (const name of entries) {
     if (name.startsWith(".")) continue;
+    if (name.includes("(")) { console.log(`  skipping "${name}" (contains skip marker)`); continue; }
     const full = path.join(imagesDir, name);
     const s = await stat(full);
     if (!s.isDirectory()) continue;
