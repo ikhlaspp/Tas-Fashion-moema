@@ -6,6 +6,7 @@ import { AuthError } from "next-auth";
 import * as orderService from "@/services/order.service";
 import { checkoutSchema } from "@/lib/validations/order";
 import { AppError } from "@/lib/errors";
+import { rateLimit, getClientIp } from "@/lib/rate-limit";
 
 export async function authenticate(
   prevState: string | undefined,
@@ -31,6 +32,16 @@ export async function handleSignOut() {
 }
 
 export async function createOrder(formData: FormData, cartItems: CartItem[]) {
+  // Rate limit: 5 order attempts per 10 minutes per IP.
+  const ip = await getClientIp();
+  const rl = rateLimit(`createOrder:${ip}`, { limit: 5, windowMs: 10 * 60 * 1000 });
+  if (!rl.ok) {
+    return {
+      success: false,
+      error: `Too many attempts. Please try again in ${rl.retryAfterSec}s.`,
+    };
+  }
+
   const rawData = {
     firstName: formData.get("firstName"),
     lastName: formData.get("lastName"),
