@@ -3,6 +3,7 @@ import { Inter, Cormorant_Garamond } from "next/font/google";
 import QueryProvider from "@/components/providers/query-provider";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { CookieConsent } from "@/components/layout/cookie-consent";
+import { Toaster } from "sonner";
 import { siteConfig } from "@/lib/site-config";
 import "./globals.css";
 
@@ -94,6 +95,7 @@ export default function RootLayout({
           </QueryProvider>
         </NuqsAdapter>
         <CookieConsent />
+        <Toaster position="top-center" richColors closeButton />
       </body>
     </html>
   );

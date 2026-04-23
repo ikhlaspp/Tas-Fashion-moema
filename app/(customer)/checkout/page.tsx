@@ -8,6 +8,7 @@ import Link from "next/link";
 import { useCart } from "@/context/cart-context";
 import { createOrder } from "@/lib/actions";
 import { useState } from "react";
+import { toast } from "sonner";
 
 export default function CheckoutPage() {
   const { items: cartItems, subtotal, clearCart } = useCart();
@@ -22,9 +23,10 @@ export default function CheckoutPage() {
 
     if (result.success && result.url) {
       clearCart();
+      toast.success("Order placed — redirecting to WhatsApp…");
       window.location.href = result.url;
     } else {
-      alert(result.error || "Failed to place order.");
+      toast.error(result.error || "Failed to place order.");
       setIsSubmitting(false);
     }
   }
