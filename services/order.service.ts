@@ -87,8 +87,8 @@ function generateWhatsAppLink(order: OrderSummary, cartItems: CartItem[]) {
   });
 
   message += `\nTotal: Rp ${order.total.toLocaleString("id-ID")}\n`;
-  message += `Mohon info ketersediaan & pembayaran. Terima kasih.`;
+  message += `Mohon infomarsi pembayaran. Terima kasih.`;
 
   const encodedMessage = encodeURIComponent(message);
-  return `https://wa.me/+628123456789?text=${encodedMessage}`; // Use the number from original code or config
+  return `https://wa.me/+6285156482279?text=${encodedMessage}`; // Use the number from original code or config
 }

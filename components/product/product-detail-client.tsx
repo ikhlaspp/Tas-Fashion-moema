@@ -32,10 +32,12 @@ export function ProductDetailClient({ product, recommendedProducts, allVariants,
   // Register product info in nav context — updates when active variant changes
   useEffect(() => {
     setProductInfo({
+      id: activeVariant.id,
       name: activeVariant.name,
       price: activeVariant.price,
       image: activeVariant.images && activeVariant.images.length > 0 ? activeVariant.images[0] : "/placeholder-bag.jpg",
       slug: activeVariant.slug,
+      color: activeVariant.color,
     });
     return () => setProductInfo(null);
   }, [activeVariant, setProductInfo]);

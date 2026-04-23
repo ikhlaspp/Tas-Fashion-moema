@@ -3,10 +3,12 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 
 export interface ProductNavInfo {
+  id: string;
   name: string;
   price: number;
   image: string;
   slug: string;
+  color: string;
 }
 
 interface ProductNavContextValue {

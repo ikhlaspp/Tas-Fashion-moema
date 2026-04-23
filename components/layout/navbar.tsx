@@ -184,11 +184,11 @@ export default function Navbar() {
               className="h-8 text-[10px] uppercase tracking-widest rounded-none px-4"
               onClick={() => {
                 addItem({
-                  id: productInfo.slug,
+                  id: productInfo.id,
                   name: productInfo.name,
                   price: productInfo.price,
                   image: productInfo.image,
-                  color: "",
+                  color: productInfo.color,
                   slug: productInfo.slug,
                 });
               }}
@@ -413,7 +413,7 @@ export default function Navbar() {
                 className="h-8 text-[10px] uppercase tracking-widest rounded-none px-4"
                 onClick={() => {
                   addItem({
-                    id: productInfo.slug,
+                    id: productInfo.id,
                     name: productInfo.name,
                     price: productInfo.price,
                     image: productInfo.image,
