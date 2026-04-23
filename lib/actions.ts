@@ -12,6 +12,12 @@ export async function authenticate(
   prevState: string | undefined,
   formData: FormData,
 ) {
+  const ip = await getClientIp();
+  const rl = rateLimit(`login:${ip}`, { limit: 5, windowMs: 15 * 60 * 1000 });
+  if (!rl.ok) {
+    return `Terlalu banyak percobaan. Coba lagi dalam ${rl.retryAfterSec} detik.`;
+  }
+
   try {
     await signIn('credentials', formData);
   } catch (error) {

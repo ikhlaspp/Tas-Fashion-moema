@@ -36,4 +36,9 @@ export const authConfig = {
   },
   providers: [], // Providers are configured in auth.ts to avoid edge runtime issues
   secret: process.env.AUTH_SECRET,
+  session: {
+    strategy: 'jwt',
+    maxAge: 7 * 24 * 60 * 60, // 7 days
+    updateAge: 24 * 60 * 60,  // refresh cookie once per day of activity
+  },
 } satisfies NextAuthConfig;

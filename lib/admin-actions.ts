@@ -2,7 +2,10 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { auth } from "@/auth";
+import { compare, hash } from "bcryptjs";
+import { auth, signOut } from "@/auth";
+import { supabaseAdmin } from "@/lib/supabase";
+import { rateLimit, getClientIp } from "@/lib/rate-limit";
 import * as productService from "@/services/product.service";
 import * as orderService from "@/services/order.service";
 import { AppError } from "@/lib/errors";
@@ -424,6 +427,89 @@ export async function updateOrderStatus(
 
   revalidatePath(`/admin/dashboard/orders/${orderId}`);
   revalidatePath('/admin/dashboard/orders');
+  return { success: true };
+}
+
+// =============================================
+// ACCOUNT ACTIONS
+// =============================================
+
+const changePasswordSchema = z
+  .object({
+    currentPassword: z.string().min(1, "Password lama wajib diisi"),
+    newPassword: z.string().min(10, "Password baru minimal 10 karakter"),
+    confirmPassword: z.string().min(1, "Konfirmasi password wajib diisi"),
+  })
+  .refine((d) => d.newPassword === d.confirmPassword, {
+    message: "Konfirmasi password tidak cocok",
+    path: ["confirmPassword"],
+  })
+  .refine((d) => d.currentPassword !== d.newPassword, {
+    message: "Password baru harus beda dari password lama",
+    path: ["newPassword"],
+  });
+
+export async function changePassword(
+  _prev: AdminActionResult | undefined,
+  formData: FormData
+): Promise<AdminActionResult> {
+  const session = await auth();
+  if (!session?.user?.id) {
+    return { success: false, error: ADMIN_SESSION_ERROR };
+  }
+
+  const ip = await getClientIp();
+  const rl = rateLimit(`changePw:${session.user.id}:${ip}`, {
+    limit: 5,
+    windowMs: 15 * 60 * 1000,
+  });
+  if (!rl.ok) {
+    return {
+      success: false,
+      error: `Terlalu banyak percobaan. Coba lagi dalam ${rl.retryAfterSec} detik.`,
+    };
+  }
+
+  const parsed = changePasswordSchema.safeParse({
+    currentPassword: formData.get("currentPassword"),
+    newPassword: formData.get("newPassword"),
+    confirmPassword: formData.get("confirmPassword"),
+  });
+  if (!parsed.success) {
+    return { success: false, error: parsed.error.issues[0].message };
+  }
+
+  const { data: user, error: fetchError } = await supabaseAdmin
+    .from("AdminUser")
+    .select("id, passwordHash")
+    .eq("id", session.user.id)
+    .single();
+
+  if (fetchError || !user) {
+    return { success: false, error: "Akun tidak ditemukan." };
+  }
+
+  const valid = await compare(parsed.data.currentPassword, user.passwordHash);
+  if (!valid) {
+    return { success: false, error: "Password lama salah." };
+  }
+
+  const newHash = await hash(parsed.data.newPassword, 10);
+  const { error: updateError } = await supabaseAdmin
+    .from("AdminUser")
+    .update({ passwordHash: newHash })
+    .eq("id", user.id);
+
+  if (updateError) {
+    console.error("changePassword update failed:", updateError);
+    return {
+      success: false,
+      error: "Terjadi kesalahan saat menyimpan. Coba lagi atau hubungi developer jika masalah berlanjut.",
+    };
+  }
+
+  // Force re-login so any other active sessions are invalidated from user's POV.
+  await signOut({ redirectTo: "/admin/login" });
   return { success: true };
 }
 

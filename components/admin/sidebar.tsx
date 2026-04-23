@@ -3,7 +3,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import { usePathname } from "next/navigation"
-import { LayoutDashboard, ShoppingBag, ShoppingCart, ImageIcon, Palette, LogOut } from "lucide-react"
+import { LayoutDashboard, ShoppingBag, ShoppingCart, ImageIcon, Palette, Settings, LogOut } from "lucide-react"
 
 import {
   Sidebar,
@@ -25,6 +25,7 @@ const navigation = [
   { name: "Colors",   href: "/admin/dashboard/colors",   icon: Palette },
   { name: "Showcase", href: "/admin/dashboard/showcase", icon: ImageIcon },
   { name: "Orders",   href: "/admin/dashboard/orders",   icon: ShoppingCart },
+  { name: "Settings", href: "/admin/dashboard/settings", icon: Settings },
 ]
 
 export function AdminSidebar() {
