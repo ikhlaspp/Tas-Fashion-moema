@@ -3,50 +3,58 @@ import * as productRepo from "./database/product.repository";
 import { CheckoutInput } from "@/lib/validations/order";
 import { CartItem } from "@/context/cart-context";
 import { AppError } from "@/lib/errors";
+import type { Order } from "@/lib/types";
 
 export async function placeOrder(input: CheckoutInput, cartItems: CartItem[]) {
   if (cartItems.length === 0) {
     throw new AppError("Cart is empty", 400, "EMPTY_CART");
   }
 
-  // 1. Basic Stock Check (Optional but recommended by guidelines)
-  for (const item of cartItems) {
-    const product = await productRepo.getProductById(item.id);
-    if (!product) {
-      throw new AppError(`Product ${item.name} not found`, 404, "PRODUCT_NOT_FOUND");
-    }
-    if (product.stock < item.quantity) {
-      throw new AppError(`Product ${item.name} is out of stock or insufficient`, 400, "OUT_OF_STOCK");
-    }
-  }
+  // 1. Atomically reserve stock (locks rows, checks, decrements in one tx).
+  // Throws AppError(OUT_OF_STOCK) if any item is insufficient — no partial decrement.
+  await productRepo.decrementProductStocks(
+    cartItems.map((item) => ({ id: item.id, quantity: item.quantity }))
+  );
 
   const subtotal = cartItems.reduce((acc, item) => acc + item.price * item.quantity, 0);
   const shippingFee = 0; // Free shipping for now
   const total = subtotal + shippingFee;
 
-  // 2. Create Order Record
-  const order = await orderRepo.createOrder({
-    customerName: `${input.firstName} ${input.lastName}`,
-    customerEmail: input.email,
-    customerPhone: input.phone,
-    address: `${input.address}, ${input.city}, ${input.postalCode}`,
-    subtotal,
-    shippingFee,
-    total,
-    paymentStatus: "pending",
-    shippingStatus: "idle",
-    trackingNumber: null,
-  });
+  // 2. Create Order Record. If this or step 3 fails, restore the reserved stock
+  // so abandoned inserts don't permanently shrink inventory.
+  let order: Order;
+  try {
+    order = await orderRepo.createOrder({
+      customerName: `${input.firstName} ${input.lastName}`,
+      customerEmail: input.email,
+      customerPhone: input.phone,
+      address: `${input.address}, ${input.city}, ${input.postalCode}`,
+      subtotal,
+      shippingFee,
+      total,
+      paymentStatus: "pending",
+      shippingStatus: "idle",
+      trackingNumber: null,
+    });
 
-  // 3. Create Order Items
-  const orderItems = cartItems.map(item => ({
-    orderId: order.id,
-    productId: item.id,
-    quantity: item.quantity,
-    price: item.price,
-  }));
+    // 3. Create Order Items
+    const orderItems = cartItems.map(item => ({
+      orderId: order.id,
+      productId: item.id,
+      quantity: item.quantity,
+      price: item.price,
+    }));
 
-  await orderRepo.createOrderItems(orderItems);
+    await orderRepo.createOrderItems(orderItems);
+  } catch (err) {
+    // Compensate: give back the stock we just decremented.
+    await productRepo.restoreProductStocks(
+      cartItems.map((item) => ({ id: item.id, quantity: item.quantity }))
+    ).catch((e) => {
+      console.error("Stock compensation failed — manual intervention required:", e, cartItems);
+    });
+    throw err;
+  }
 
   // 4. Generate WhatsApp Link
   const whatsappUrl = generateWhatsAppLink(order, cartItems);

@@ -41,58 +41,28 @@ describe('Order Service Integration Tests', () => {
   });
 
   it('should throw error if product does not exist', async () => {
-    // Mock productRepo to return null
-    vi.mocked(productRepo.getProductById).mockResolvedValue(null);
+    vi.mocked(productRepo.decrementProductStocks).mockRejectedValue(
+      new AppError('Product not found: prod-1', 404, 'PRODUCT_NOT_FOUND')
+    );
 
     await expect(orderService.placeOrder(mockCheckoutInput, [mockCartItem]))
       .rejects
-      .toThrow('Product Luxury Tote not found');
+      .toThrow('Product not found');
   });
 
   it('should throw error if stock is insufficient', async () => {
-    // Mock product with 0 stock
-    vi.mocked(productRepo.getProductById).mockResolvedValue({
-      id: 'prod-1',
-      name: 'Luxury Tote',
-      baseName: 'Luxury Tote',
-      sku: 'LT-001',
-      color: 'Black',
-      dimensions: '30x40cm',
-      stock: 0,
-      price: 1000000,
-      slug: 'luxury-tote',
-      description: 'desc',
-      images: [],
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      is_archived: false,
-      category: null,
-    });
+    vi.mocked(productRepo.decrementProductStocks).mockRejectedValue(
+      new AppError('Out of stock: Luxury Tote', 400, 'OUT_OF_STOCK')
+    );
 
     await expect(orderService.placeOrder(mockCheckoutInput, [mockCartItem]))
       .rejects
-      .toThrow('Product Luxury Tote is out of stock');
+      .toThrow('Out of stock');
   });
 
   it('should create order and return WhatsApp URL on success', async () => {
-    // 1. Mock Product (Sufficient Stock)
-    vi.mocked(productRepo.getProductById).mockResolvedValue({
-      id: 'prod-1',
-      name: 'Luxury Tote',
-      baseName: 'Luxury Tote',
-      sku: 'LT-001',
-      color: 'Black',
-      dimensions: '30x40cm',
-      stock: 10,
-      price: 1000000,
-      slug: 'luxury-tote',
-      description: 'desc',
-      images: [],
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      is_archived: false,
-      category: null,
-    });
+    // 1. Stock reservation succeeds
+    vi.mocked(productRepo.decrementProductStocks).mockResolvedValue(undefined);
 
     // 2. Mock Order Creation
     const mockCreatedOrder = {
