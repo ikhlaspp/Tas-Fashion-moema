@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildProductGroupJsonLd } from "@/lib/structured-data";
+import { buildProductGroupJsonLd, serializeJsonLd } from "@/lib/structured-data";
 import { Product } from "@/lib/types";
 
 function makeProduct(overrides: Partial<Product> = {}): Product {
@@ -76,5 +76,14 @@ describe("buildProductGroupJsonLd", () => {
 
     expect(result.hasVariant[0].offers.priceCurrency).toBe("IDR");
     expect(result.hasVariant[0].offers.price).toBe(1800000);
+  });
+});
+
+describe("serializeJsonLd", () => {
+  it("escapes script-closing markup from database content", () => {
+    const serialized = serializeJsonLd({ name: "</script><script>alert(1)</script>" });
+
+    expect(serialized).not.toContain("<");
+    expect(serialized).toContain("\\u003c/script>");
   });
 });

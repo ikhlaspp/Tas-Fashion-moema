@@ -77,6 +77,9 @@ Klik **Save** untuk simpan.
    - Klik **View** → di form Update, ubah **Payment Status** ke `paid`.
    - Ubah **Shipping Status** ke `processing`.
    - Klik **Save**.
+   - Sistem mengecek dan mengurangi stok secara atomik. Kalau stok sudah tidak
+     cukup, status tidak berubah; jangan menjanjikan barang sebelum koordinasi
+     dengan owner.
 5. Kalau **BELUM transfer** setelah 24 jam:
    - Follow up via WhatsApp.
    - Kalau 48 jam masih belum → konfirmasi ke owner, bisa di-set `failed`.
@@ -117,8 +120,11 @@ Klik **Save** untuk simpan.
 ## Aturan Penting
 
 - **Jangan hapus order.** Kalau ada kesalahan, set status ke `failed` saja.
-- **Stok otomatis berkurang** saat checkout. Jangan ubah stok manual
-  untuk order yang sudah masuk.
+- **Stok belum berkurang saat checkout.** Stok baru berkurang otomatis setelah
+  staff memverifikasi transfer dan mengubah payment menjadi `paid`.
+- Shipping selain `idle` hanya boleh dipilih jika payment `paid`.
+- Jangan mengembalikan status `paid` ke `pending`; gunakan `failed` untuk
+  pembatalan sebelum barang dikirim.
 - **Tracking number harus diisi** sebelum `shipped`.
 - **Kalau ragu soal status** → tanya owner sebelum ubah.
 - **Screenshot bukti transfer disimpan** di folder terpisah (bukan di admin).
@@ -130,7 +136,8 @@ Klik **Save** untuk simpan.
 1. Buka order → ubah Payment Status ke `failed`.
 2. Shipping Status biarkan `idle`.
 3. Tambah catatan internal (catat di spreadsheet terpisah kalau perlu).
-4. **Stok tidak otomatis dikembalikan** — lapor ke developer untuk restore manual.
+4. Kalau sebelumnya sudah `paid` tetapi belum dikirim, stok otomatis
+   dikembalikan saat status berubah ke `failed`.
 
 ### Barang Rusak di Ekspedisi
 

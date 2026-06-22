@@ -3,8 +3,10 @@ import Link from "next/link";
 import { Plus, Pencil, Eye, EyeOff, Monitor, LayoutGrid } from "lucide-react";
 import * as showcaseService from "@/services/showcase.service";
 import { DeleteShowcaseButton } from "@/components/admin/delete-showcase-button";
+import { requireAdmin } from "@/lib/admin-auth";
 
 export default async function ShowcasePage() {
+  await requireAdmin();
   const showcases = await showcaseService.getAllShowcases();
 
   const hero = showcases.find((s) => s.position === 0);

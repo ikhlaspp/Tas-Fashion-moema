@@ -4,8 +4,10 @@ import { getAllColors } from "@/services/database/color.repository";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
+import { requireAdmin } from "@/lib/admin-auth";
 
 export default async function NewProductPage() {
+  await requireAdmin();
   const [colors, allProducts] = await Promise.all([
     getAllColors(),
     getAdminProducts(),

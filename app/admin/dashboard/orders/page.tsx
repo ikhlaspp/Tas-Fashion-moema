@@ -8,12 +8,14 @@ import {
 } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
-import { supabaseAdmin } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabase-admin";
 import { Order } from "@/lib/types";
 import { format } from "date-fns";
 import { Badge } from "@/components/ui/badge";
+import { requireAdmin } from "@/lib/admin-auth";
 
 export default async function AdminOrdersPage() {
+  await requireAdmin();
   const { data: orders, error } = await supabaseAdmin
     .from('Order')
     .select('*')

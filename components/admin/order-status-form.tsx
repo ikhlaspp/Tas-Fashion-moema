@@ -67,6 +67,9 @@ export function OrderStatusForm({ order }: OrderStatusFormProps) {
       </div>
 
       <div className="md:col-span-2 space-y-3">
+        <p className="text-xs text-muted-foreground">
+          Stock is deducted atomically when payment changes to Paid. Marking an unshipped paid order as Failed restores it.
+        </p>
         {state?.error ? (
           <p className="text-sm text-red-600">{state.error}</p>
         ) : null}

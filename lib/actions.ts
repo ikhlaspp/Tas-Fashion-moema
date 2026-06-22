@@ -1,10 +1,12 @@
 "use server";
 
-import { CartItem } from "@/context/cart-context";
 import { signIn, signOut } from "../auth";
 import { AuthError } from "next-auth";
 import * as orderService from "@/services/order.service";
-import { checkoutSchema } from "@/lib/validations/order";
+import {
+  checkoutRequestSchema,
+  type CheckoutCartLine,
+} from "@/lib/validations/order";
 import { AppError } from "@/lib/errors";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
 
@@ -13,9 +15,14 @@ export async function authenticate(
   formData: FormData,
 ) {
   const ip = await getClientIp();
-  const rl = rateLimit(`login:${ip}`, { limit: 5, windowMs: 15 * 60 * 1000 });
-  if (!rl.ok) {
-    return `Terlalu banyak percobaan. Coba lagi dalam ${rl.retryAfterSec} detik.`;
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const [ipLimit, accountLimit] = await Promise.all([
+    rateLimit(`login:ip:${ip}`, { limit: 10, windowMs: 15 * 60 * 1000 }),
+    rateLimit(`login:account:${email}`, { limit: 5, windowMs: 15 * 60 * 1000 }),
+  ]);
+  const blocked = !ipLimit.ok ? ipLimit : !accountLimit.ok ? accountLimit : null;
+  if (blocked) {
+    return `Terlalu banyak percobaan. Coba lagi dalam ${blocked.retryAfterSec} detik.`;
   }
 
   try {
@@ -37,17 +44,11 @@ export async function handleSignOut() {
   await signOut();
 }
 
-export async function createOrder(formData: FormData, cartItems: CartItem[]) {
-  // Rate limit: 5 order attempts per 10 minutes per IP.
-  const ip = await getClientIp();
-  const rl = rateLimit(`createOrder:${ip}`, { limit: 5, windowMs: 10 * 60 * 1000 });
-  if (!rl.ok) {
-    return {
-      success: false,
-      error: `Too many attempts. Please try again in ${rl.retryAfterSec}s.`,
-    };
-  }
-
+export async function createOrder(
+  formData: FormData,
+  items: CheckoutCartLine[],
+  idempotencyKey: string,
+) {
   const rawData = {
     firstName: formData.get("firstName"),
     lastName: formData.get("lastName"),
@@ -58,8 +59,12 @@ export async function createOrder(formData: FormData, cartItems: CartItem[]) {
     postalCode: formData.get("postalCode"),
   };
 
-  // 1. Validate Input with Zod
-  const validated = checkoutSchema.safeParse(rawData);
+  // Server Actions are public endpoints: validate every client-controlled value.
+  const validated = checkoutRequestSchema.safeParse({
+    customer: rawData,
+    items,
+    idempotencyKey,
+  });
   if (!validated.success) {
     return { 
       success: false, 
@@ -67,9 +72,24 @@ export async function createOrder(formData: FormData, cartItems: CartItem[]) {
     };
   }
 
+  const ip = await getClientIp();
+  const [ipLimit, emailLimit] = await Promise.all([
+    rateLimit(`createOrder:ip:${ip}`, { limit: 10, windowMs: 10 * 60 * 1000 }),
+    rateLimit(`createOrder:email:${validated.data.customer.email}`, {
+      limit: 5,
+      windowMs: 10 * 60 * 1000,
+    }),
+  ]);
+  const blocked = !ipLimit.ok ? ipLimit : !emailLimit.ok ? emailLimit : null;
+  if (blocked) {
+    return {
+      success: false,
+      error: `Too many attempts. Please try again in ${blocked.retryAfterSec}s.`,
+    };
+  }
+
   try {
-    // 2. Delegate to Service Layer
-    const { whatsappUrl } = await orderService.placeOrder(validated.data, cartItems);
+    const { whatsappUrl } = await orderService.placeOrder(validated.data);
 
     return { success: true, url: whatsappUrl };
 

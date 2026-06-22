@@ -1,13 +1,15 @@
 import { ProductForm } from "@/components/admin/product-form";
 import { getUniqueBaseNames } from "@/services/database/product.repository";
 import { getAllColors } from "@/services/database/color.repository";
-import { supabaseAdmin } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabase-admin";
 import { Product } from "@/lib/types";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
+import { requireAdmin } from "@/lib/admin-auth";
 
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const { id } = await params;
 
   const [existingBaseNames, colors, { data: product, error }] = await Promise.all([

@@ -1,7 +1,9 @@
 import { getAllColors } from "@/services/database/color.repository";
 import { ColorManager } from "@/components/admin/color-manager";
+import { requireAdmin } from "@/lib/admin-auth";
 
 export default async function ColorsPage() {
+  await requireAdmin();
   const colors = await getAllColors();
 
   return (

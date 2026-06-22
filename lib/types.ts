@@ -43,6 +43,8 @@ export type Order = {
   paymentStatus: 'pending' | 'paid' | 'failed';
   shippingStatus: 'idle' | 'processing' | 'shipped' | 'delivered';
   trackingNumber: string | null;
+  idempotencyKey?: string | null;
+  stockApplied?: boolean;
   createdAt: string;
 };
 
@@ -52,6 +54,9 @@ export type OrderItem = {
   productId: string;
   quantity: number;
   price: number;
+  productName?: string | null;
+  productColor?: string | null;
+  productImage?: string | null;
 };
 
 export type Showcase = {

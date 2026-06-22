@@ -1,5 +1,5 @@
 import * as showcaseRepo from "./database/showcase.repository";
-import { supabaseAdmin } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabase-admin";
 import { AppError } from "@/lib/errors";
 import { compressWithSharp } from "@/lib/sharp-compress";
 

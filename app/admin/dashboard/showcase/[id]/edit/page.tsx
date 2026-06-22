@@ -4,12 +4,14 @@ import { ArrowLeft } from "lucide-react";
 import ShowcaseForm from "@/components/admin/showcase-form";
 import * as showcaseService from "@/services/showcase.service";
 import { Showcase } from "@/lib/types";
+import { requireAdmin } from "@/lib/admin-auth";
 
 export default async function EditShowcasePage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireAdmin();
   const { id } = await params;
 
   const [showcases, existingHeroId] = await Promise.all([

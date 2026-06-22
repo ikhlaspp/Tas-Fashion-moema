@@ -1,8 +1,10 @@
-import { supabaseAdmin } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabase-admin";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Package, ShoppingCart, DollarSign } from "lucide-react";
+import { requireAdmin } from "@/lib/admin-auth";
 
 export default async function DashboardPage() {
+  await requireAdmin();
   // Fetch counts
   const { count: productCount, error: productError } = await supabaseAdmin
     .from('Product')

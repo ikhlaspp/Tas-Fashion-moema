@@ -4,16 +4,27 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { compare, hash } from "bcryptjs";
 import { auth, signOut } from "@/auth";
-import { supabaseAdmin } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabase-admin";
 import { rateLimit, getClientIp } from "@/lib/rate-limit";
 import * as productService from "@/services/product.service";
 import * as orderService from "@/services/order.service";
 import { AppError } from "@/lib/errors";
 import { PRODUCT_CATEGORIES } from "@/lib/product-categories";
+import {
+  existingProductImageUrlSchema,
+  imageFileSchema,
+  imageFilesSchema,
+} from "@/lib/validations/image";
 
 const productCategorySchema = z.enum(PRODUCT_CATEGORIES);
+const productIdSchema = z.string().uuid("Invalid product ID");
 const trimmedString = (message: string) =>
-  z.string().trim().min(1, message);
+  z.string().trim().min(1, message).max(1_000, "Value is too long");
+const integerFromForm = (schema: z.ZodNumber) =>
+  z.preprocess((value) => {
+    if (typeof value !== "string" || !/^\d+$/.test(value.trim())) return value;
+    return Number(value);
+  }, schema);
 
 const baseProductSchema = z.object({
   name: trimmedString("Product name is required"),
@@ -30,18 +41,18 @@ const baseProductSchema = z.object({
     return normalized === "" ? null : normalized;
   }, productCategorySchema.nullable().default(null)),
   description: trimmedString("Description is required"),
-  price: z.preprocess((a) => parseInt(z.string().parse(a), 10), z.number().int().positive("Price must be positive")),
-  stock: z.preprocess((a) => parseInt(z.string().parse(a), 10), z.number().int().nonnegative("Stock cannot be negative")),
+  price: integerFromForm(z.number().int().positive("Price must be positive").max(2_000_000_000)),
+  stock: integerFromForm(z.number().int().nonnegative("Stock cannot be negative").max(1_000_000)),
 });
 
 const createProductSchema = baseProductSchema.extend({
-  newImages: z.array(z.instanceof(File)).min(1, "At least one product image is required"),
+  newImages: imageFilesSchema.min(1, "At least one product image is required"),
 });
 
 const updateProductSchema = baseProductSchema.extend({
-  id: z.string().min(1, "Product ID is missing."),
-  newImages: z.array(z.instanceof(File)).optional(),
-  existingImages: z.array(z.string().trim().min(1)).optional(),
+  id: z.string().uuid("Invalid product ID"),
+  newImages: imageFilesSchema.optional(),
+  existingImages: z.array(existingProductImageUrlSchema).max(12).optional(),
 }).refine(
   (data) => (data.existingImages?.length ?? 0) + (data.newImages?.length ?? 0) > 0,
   { message: "At least one product image is required" }
@@ -49,9 +60,9 @@ const updateProductSchema = baseProductSchema.extend({
 
 const variantItemSchema = z.object({
   color: trimmedString("Color is required for each variant"),
-  price: z.preprocess((a) => parseInt(z.string().parse(a), 10), z.number().int().positive("Price must be positive")),
-  stock: z.preprocess((a) => parseInt(z.string().parse(a), 10), z.number().int().nonnegative("Stock cannot be negative")),
-  images: z.array(z.instanceof(File)).min(1, "Each variant needs at least one image"),
+  price: integerFromForm(z.number().int().positive("Price must be positive").max(2_000_000_000)),
+  stock: integerFromForm(z.number().int().nonnegative("Stock cannot be negative").max(1_000_000)),
+  images: imageFilesSchema.min(1, "Each variant needs at least one image"),
 });
 
 const createProductVariantsSchema = z.object({
@@ -64,8 +75,14 @@ const createProductVariantsSchema = z.object({
     return n === "" ? null : n;
   }, productCategorySchema.nullable().default(null)),
   description: trimmedString("Description is required"),
-  variants: z.array(variantItemSchema).min(1, "Add at least one color variant"),
+  variants: z.array(variantItemSchema).min(1, "Add at least one color variant").max(20),
 });
+
+const variantMetadataSchema = z.array(z.object({
+  color: z.string(),
+  price: z.string(),
+  stock: z.string(),
+}).strict()).min(1).max(20);
 
 export async function createProductVariantsAction(formData: FormData) {
   const authError = await requireAdminSession();
@@ -78,14 +95,19 @@ export async function createProductVariantsAction(formData: FormData) {
   const description = formData.get("description") as string;
   const variantsJson = formData.get("variantsMeta") as string;
 
-  let variantsMeta: Array<{ color: string; price: string; stock: string }> = [];
+  let decodedVariants: unknown;
   try {
-    variantsMeta = JSON.parse(variantsJson);
+    decodedVariants = JSON.parse(variantsJson);
   } catch {
     return { success: false, error: "Invalid variant data." };
   }
 
-  const variants = variantsMeta.map((meta, i) => ({
+  const parsedMetadata = variantMetadataSchema.safeParse(decodedVariants);
+  if (!parsedMetadata.success) {
+    return { success: false, error: "Invalid variant data." };
+  }
+
+  const variants = parsedMetadata.data.map((meta, i) => ({
     color: meta.color,
     price: meta.price,
     stock: meta.stock,
@@ -117,10 +139,10 @@ export async function createProductVariantsAction(formData: FormData) {
 
 // Zod schema for order status update
 const orderStatusSchema = z.object({
-  orderId: z.string(),
+  orderId: z.string().uuid("Invalid order ID"),
   paymentStatus: z.enum(['pending', 'paid', 'failed']),
   shippingStatus: z.enum(['idle', 'processing', 'shipped', 'delivered']),
-  trackingNumber: z.string().nullable().optional(),
+  trackingNumber: z.string().trim().max(100).nullable().optional(),
 });
 
 type AdminActionResult = {
@@ -229,7 +251,12 @@ export async function updateProduct(formData: FormData) {
   const newImages = formData.getAll("newImages") as File[];
   const existingImagesJson = formData.get("existingImages") as string;
 
-  const existingImages: string[] = existingImagesJson ? JSON.parse(existingImagesJson) : [];
+  let existingImages: unknown = [];
+  try {
+    existingImages = existingImagesJson ? JSON.parse(existingImagesJson) : [];
+  } catch {
+    return { success: false, error: "Invalid existing image data." };
+  }
 
   const parsed = updateProductSchema.safeParse({
     id,
@@ -293,14 +320,11 @@ export async function deleteProduct(prevState: unknown, formData: FormData) {
     return authError;
   }
 
-  const id = formData.get("productId") as string;
-
-  if (!id) {
-    return { success: false, error: "Product ID is missing." };
-  }
+  const parsedId = productIdSchema.safeParse(formData.get("productId"));
+  if (!parsedId.success) return { success: false, error: parsedId.error.issues[0].message };
 
   try {
-    await productService.deleteProduct(id);
+    await productService.deleteProduct(parsedId.data);
   } catch (error: unknown) {
     console.error(error);
 
@@ -323,14 +347,11 @@ export async function archiveProduct(prevState: unknown, formData: FormData) {
     return authError;
   }
 
-  const id = formData.get("productId") as string;
-
-  if (!id) {
-    return { success: false, error: "Product ID is missing." };
-  }
+  const parsedId = productIdSchema.safeParse(formData.get("productId"));
+  if (!parsedId.success) return { success: false, error: parsedId.error.issues[0].message };
 
   try {
-    await productService.archiveProduct(id);
+    await productService.archiveProduct(parsedId.data);
   } catch (error: unknown) {
     console.error(error);
 
@@ -353,14 +374,11 @@ export async function unarchiveProduct(prevState: unknown, formData: FormData) {
     return authError;
   }
 
-  const id = formData.get("productId") as string;
-
-  if (!id) {
-    return { success: false, error: "Product ID is missing." };
-  }
+  const parsedId = productIdSchema.safeParse(formData.get("productId"));
+  if (!parsedId.success) return { success: false, error: parsedId.error.issues[0].message };
 
   try {
-    await productService.unarchiveProduct(id);
+    await productService.unarchiveProduct(parsedId.data);
   } catch (error: unknown) {
     console.error(error);
 
@@ -459,7 +477,7 @@ export async function changePassword(
   }
 
   const ip = await getClientIp();
-  const rl = rateLimit(`changePw:${session.user.id}:${ip}`, {
+  const rl = await rateLimit(`changePw:${session.user.id}:${ip}`, {
     limit: 5,
     windowMs: 15 * 60 * 1000,
   });
@@ -529,15 +547,17 @@ export async function createColorAction(
     return authError;
   }
 
-  const name = (formData.get("name") as string)?.trim();
-  const hex  = (formData.get("hex")  as string)?.trim();
+  const colorInput = z.object({
+    name: z.string().trim().min(1).max(80),
+    hex: z.string().trim().regex(/^#[0-9A-Fa-f]{6}$/, "Invalid hex color"),
+  }).safeParse({ name: formData.get("name"), hex: formData.get("hex") });
 
-  if (!name || !hex) {
-    return { success: false, error: "Color name and hex value are required." };
+  if (!colorInput.success) {
+    return { success: false, error: colorInput.error.issues[0].message };
   }
 
   try {
-    await createColorRepo(name, hex);
+    await createColorRepo(colorInput.data.name, colorInput.data.hex);
   } catch (error: unknown) {
     if (error instanceof AppError) {
       return { success: false, error: error.message };
@@ -564,8 +584,11 @@ export async function deleteColorAction(
     return authError;
   }
 
+  const parsedId = z.string().uuid("Invalid color ID").safeParse(id);
+  if (!parsedId.success) return { success: false, error: parsedId.error.issues[0].message };
+
   try {
-    const result = await deleteColorRepo(id);
+    const result = await deleteColorRepo(parsedId.data);
     if (result !== null) {
       return {
         success: false,
@@ -597,11 +620,14 @@ export async function deleteColorAction(
 import * as showcaseService from "@/services/showcase.service";
 
 const showcaseSchema = z.object({
-  id: z.string().optional(),
-  title: z.string().min(1, "Title is required"),
-  subtitle: z.string().nullable().default(null),
-  link_url: z.string().min(1, "Link URL is required"),
-  position: z.preprocess((a) => parseInt(z.string().parse(a), 10), z.number().int().nonnegative()),
+  id: z.string().uuid().optional(),
+  title: z.string().trim().min(1, "Title is required").max(160),
+  subtitle: z.string().trim().max(300).nullable().default(null),
+  link_url: z.string().trim().max(500).refine(
+    (value) => value.startsWith("/") && !value.startsWith("//"),
+    "Link must be an internal path starting with /",
+  ),
+  position: integerFromForm(z.number().int().nonnegative().max(100)),
   is_active: z.boolean().default(true),
 });
 
@@ -634,6 +660,10 @@ export async function createShowcase(formData: FormData) {
   if (!image || image.size === 0) {
     return { success: false, error: "Showcase image is required." };
   }
+  const parsedImage = imageFileSchema.safeParse(image);
+  if (!parsedImage.success) {
+    return { success: false, error: parsedImage.error.issues[0].message };
+  }
 
   try {
     await showcaseService.createShowcase({
@@ -642,7 +672,7 @@ export async function createShowcase(formData: FormData) {
       link_url: parsed.data.link_url,
       position: parsed.data.position,
       is_active: parsed.data.is_active,
-      image,
+      image: parsedImage.data,
     });
   } catch (error: unknown) {
     console.error(error);
@@ -691,6 +721,11 @@ export async function updateShowcase(formData: FormData) {
     return { success: false, error: "Invalid showcase data: " + parsed.error.issues[0].message };
   }
 
+  const parsedImage = image && image.size > 0 ? imageFileSchema.safeParse(image) : null;
+  if (parsedImage && !parsedImage.success) {
+    return { success: false, error: parsedImage.error.issues[0].message };
+  }
+
   try {
     await showcaseService.updateShowcase({
       id: parsed.data.id!,
@@ -699,7 +734,7 @@ export async function updateShowcase(formData: FormData) {
       link_url: parsed.data.link_url,
       position: parsed.data.position,
       is_active: parsed.data.is_active,
-      image: image && image.size > 0 ? image : undefined,
+      image: parsedImage?.success ? parsedImage.data : undefined,
     });
   } catch (error: unknown) {
     console.error(error);
@@ -726,14 +761,11 @@ export async function deleteShowcase(prevState: unknown, formData: FormData) {
     return authError;
   }
 
-  const id = formData.get("showcaseId") as string;
-
-  if (!id) {
-    return { success: false, error: "Showcase ID is missing." };
-  }
+  const parsedId = z.string().uuid("Invalid showcase ID").safeParse(formData.get("showcaseId"));
+  if (!parsedId.success) return { success: false, error: parsedId.error.issues[0].message };
 
   try {
-    await showcaseService.deleteShowcase(id);
+    await showcaseService.deleteShowcase(parsedId.data);
   } catch (error: unknown) {
     console.error(error);
 

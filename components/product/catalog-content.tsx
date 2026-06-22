@@ -75,7 +75,7 @@ export function CatalogContent({ productGroups, colorMap }: CatalogContentProps)
             <SheetHeader className="pb-4 border-b border-border mb-4">
               <SheetTitle className="text-[11px] uppercase tracking-[0.2em] font-bold">Filter</SheetTitle>
             </SheetHeader>
-            <CatalogFiltersSidebar onClose={() => setIsFilterOpen(false)} />
+            <CatalogFiltersSidebar />
           </SheetContent>
         </Sheet>
 
@@ -86,7 +86,7 @@ export function CatalogContent({ productGroups, colorMap }: CatalogContentProps)
           }`}
         >
           <div className="w-72 p-6">
-            <CatalogFiltersSidebar onClose={() => setIsFilterOpen(false)} />
+            <CatalogFiltersSidebar />
           </div>
         </aside>
 

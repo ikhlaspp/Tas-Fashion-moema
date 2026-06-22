@@ -18,7 +18,8 @@ test.describe("Cart Regression", () => {
       .poll(() =>
         page.evaluate(() => {
           const cart = JSON.parse(window.localStorage.getItem("cart") || "[]");
-          return cart[0]?.quantity ?? 0;
+          const items = Array.isArray(cart) ? cart : cart.items;
+          return items[0]?.quantity ?? 0;
         })
       )
       .toBe(2);
@@ -29,7 +30,8 @@ test.describe("Cart Regression", () => {
       .poll(() =>
         page.evaluate(() => {
           const cart = JSON.parse(window.localStorage.getItem("cart") || "[]");
-          return cart.length;
+          const items = Array.isArray(cart) ? cart : cart.items;
+          return items.length;
         })
       )
       .toBe(0);

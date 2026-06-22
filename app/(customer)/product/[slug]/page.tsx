@@ -3,7 +3,7 @@ import { ProductDetailClient } from "@/components/product/product-detail-client"
 import Link from "next/link";
 import { getProductBySlug, getRecommendedProducts, getVariantsByBaseName } from "@/services/database/product.repository";
 import { getAllColors, colorsToMap } from "@/services/database/color.repository";
-import { buildProductGroupJsonLd } from "@/lib/structured-data";
+import { buildProductGroupJsonLd, serializeJsonLd } from "@/lib/structured-data";
 import { Metadata } from "next";
 
 type Props = {
@@ -74,7 +74,7 @@ export default async function ProductDetailPage({ params }: Props) {
       {/* JSON-LD for SEO */}
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
       />
 
       {/* Breadcrumb - Luxury Style */}

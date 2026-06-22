@@ -5,6 +5,7 @@ import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { CookieConsent } from "@/components/layout/cookie-consent";
 import { Toaster } from "sonner";
 import { siteConfig } from "@/lib/site-config";
+import { connection } from "next/server";
 import "./globals.css";
 
 const inter = Inter({
@@ -76,11 +77,15 @@ export const metadata: Metadata = {
 };
 
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  // Nonce-based CSP requires a fresh server render so every script receives
+  // the per-request nonce generated in proxy.ts.
+  await connection();
+
   return (
     <html lang="en">
       <head>

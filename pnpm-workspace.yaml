@@ -1,4 +1,8 @@
-onlyBuiltDependencies:
-  - esbuild
-  - sharp
-  - unrs-resolver
+allowBuilds:
+  esbuild: true
+  msw: false
+  sharp: true
+  unrs-resolver: true
+overrides:
+  postcss: 8.5.10
+  ws: 8.21.0

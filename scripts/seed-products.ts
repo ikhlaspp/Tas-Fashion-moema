@@ -81,7 +81,7 @@ async function seedProducts() {
   }> = [];
 
   for (const line of lines) {
-    const [no, namaTas, harga, kode, warna, ukuran, jumlah] = line.split(';');
+    const [, namaTas, harga, kode, warna, ukuran, jumlah] = line.split(';');
     
     // Skip empty lines or header rows
     if (!namaTas || !namaTas.trim() || !harga) continue;

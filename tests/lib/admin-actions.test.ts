@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { Session } from "next-auth";
 
 vi.mock("next/cache", () => ({
   revalidatePath: vi.fn(),
@@ -10,6 +11,7 @@ vi.mock("@/auth", () => ({
 
 vi.mock("@/services/product.service", () => ({
   createProduct: vi.fn(),
+  createProductVariants: vi.fn(),
 }));
 
 vi.mock("@/services/order.service", () => ({
@@ -20,7 +22,17 @@ import { revalidatePath } from "next/cache";
 import { auth } from "@/auth";
 import * as productService from "@/services/product.service";
 import * as orderService from "@/services/order.service";
-import { createProduct, updateOrderStatus } from "@/lib/admin-actions";
+import {
+  createProduct,
+  createProductVariantsAction,
+  updateOrderStatus,
+} from "@/lib/admin-actions";
+
+const mockAuth = vi.mocked(auth as unknown as () => Promise<Session | null>);
+const adminSession: Session = {
+  user: { id: "8d1033a1-303e-4169-8ef9-a98ca906b244" },
+  expires: "2099-01-01T00:00:00.000Z",
+};
 
 describe("admin actions", () => {
   beforeEach(() => {
@@ -28,7 +40,7 @@ describe("admin actions", () => {
   });
 
   it("rejects admin product creation when session is missing", async () => {
-    vi.mocked(auth).mockResolvedValue(null);
+    mockAuth.mockResolvedValue(null);
 
     const formData = new FormData();
     formData.append("name", "Joanna Gray");
@@ -51,13 +63,10 @@ describe("admin actions", () => {
   });
 
   it("returns validation error for invalid order status payload", async () => {
-    vi.mocked(auth).mockResolvedValue({
-      user: { id: "admin-1" },
-      expires: "2099-01-01T00:00:00.000Z",
-    });
+    mockAuth.mockResolvedValue(adminSession);
 
     const formData = new FormData();
-    formData.append("orderId", "order-1");
+    formData.append("orderId", "1d586643-1f47-4dc6-93d9-f911f6a6c55a");
     formData.append("paymentStatus", "paid");
     formData.append("shippingStatus", "unknown-status");
 
@@ -69,10 +78,7 @@ describe("admin actions", () => {
   });
 
   it("returns validation error for product creation without images", async () => {
-    vi.mocked(auth).mockResolvedValue({
-      user: { id: "admin-1" },
-      expires: "2099-01-01T00:00:00.000Z",
-    });
+    mockAuth.mockResolvedValue(adminSession);
 
     const formData = new FormData();
     formData.append("name", "Joanna Gray");
@@ -94,14 +100,28 @@ describe("admin actions", () => {
     expect(productService.createProduct).not.toHaveBeenCalled();
   });
 
+  it("rejects malformed variant metadata before reading nested fields", async () => {
+    mockAuth.mockResolvedValue(adminSession);
+    const formData = new FormData();
+    formData.append("baseName", "Joanna");
+    formData.append("sku", "Y1886");
+    formData.append("dimensions", "45x45cm");
+    formData.append("category", "Totes");
+    formData.append("description", "Luxury tote");
+    formData.append("variantsMeta", JSON.stringify([null]));
+
+    const result = await createProductVariantsAction(formData);
+
+    expect(result).toEqual({ success: false, error: "Invalid variant data." });
+    expect(productService.createProductVariants).not.toHaveBeenCalled();
+  });
+
   it("updates order status and revalidates affected routes", async () => {
-    vi.mocked(auth).mockResolvedValue({
-      user: { id: "admin-1" },
-      expires: "2099-01-01T00:00:00.000Z",
-    });
+    mockAuth.mockResolvedValue(adminSession);
 
     const formData = new FormData();
-    formData.append("orderId", "order-123");
+    const orderId = "697b446e-7d1a-44ba-b68f-dcf30eb0373a";
+    formData.append("orderId", orderId);
     formData.append("paymentStatus", "paid");
     formData.append("shippingStatus", "shipped");
     formData.append("trackingNumber", "RESI-001");
@@ -109,12 +129,12 @@ describe("admin actions", () => {
     const result = await updateOrderStatus(undefined, formData);
 
     expect(result).toEqual({ success: true });
-    expect(orderService.updateOrderStatus).toHaveBeenCalledWith("order-123", {
+    expect(orderService.updateOrderStatus).toHaveBeenCalledWith(orderId, {
       paymentStatus: "paid",
       shippingStatus: "shipped",
       trackingNumber: "RESI-001",
     });
-    expect(revalidatePath).toHaveBeenCalledWith("/admin/dashboard/orders/order-123");
+    expect(revalidatePath).toHaveBeenCalledWith(`/admin/dashboard/orders/${orderId}`);
     expect(revalidatePath).toHaveBeenCalledWith("/admin/dashboard/orders");
   });
 });

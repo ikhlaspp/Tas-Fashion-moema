@@ -1,8 +1,8 @@
-import { auth } from "@/auth";
 import { ChangePasswordForm } from "@/components/admin/change-password-form";
+import { requireAdmin } from "@/lib/admin-auth";
 
 export default async function SettingsPage() {
-  const session = await auth();
+  const session = await requireAdmin();
 
   return (
     <div className="mx-auto max-w-2xl space-y-8">

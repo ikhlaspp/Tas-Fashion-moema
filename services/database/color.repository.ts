@@ -1,4 +1,5 @@
-import { supabaseAdmin, supabase } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabase-admin";
+import { supabase } from "@/lib/supabase";
 import { COLOR_MAP } from "@/lib/color-map";
 
 /** Build a fallback ColorEntry list from the static COLOR_MAP */

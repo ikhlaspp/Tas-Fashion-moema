@@ -3,8 +3,10 @@ import Link from "next/link";
 import { getAdminProducts } from "@/services/database/product.repository";
 import { ProductsTable } from "@/components/admin/products-table";
 import { Plus } from "lucide-react";
+import { requireAdmin } from "@/lib/admin-auth";
 
 export default async function AdminProductsPage() {
+  await requireAdmin();
   const products = await getAdminProducts();
 
   return (

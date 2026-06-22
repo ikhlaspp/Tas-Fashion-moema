@@ -49,6 +49,13 @@ describe('Cart Logic (Pure Functions)', () => {
       expect(result[0].color).toBe('Red');
       expect(result[1].color).toBe('Blue');
     });
+
+    it('caps item quantity at the checkout business limit', () => {
+      const itemAtLimit = { ...mockItem1, quantity: 20 };
+      const result = addItemToCart([itemAtLimit], mockItem1);
+
+      expect(result[0].quantity).toBe(20);
+    });
   });
 
 });

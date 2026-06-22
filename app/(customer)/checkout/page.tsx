@@ -7,26 +7,44 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/context/cart-context";
 import { createOrder } from "@/lib/actions";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 
 export default function CheckoutPage() {
   const { items: cartItems, subtotal, clearCart } = useCart();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const idempotencyKeyRef = useRef<string | null>(null);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setIsSubmitting(true);
 
-    const formData = new FormData(e.currentTarget);
-    const result = await createOrder(formData, cartItems);
+    try {
+      const formData = new FormData(e.currentTarget);
+      idempotencyKeyRef.current ??= crypto.randomUUID();
 
-    if (result.success && result.url) {
+      const result = await createOrder(
+        formData,
+        cartItems.map((item) => ({ productId: item.id, quantity: item.quantity })),
+        idempotencyKeyRef.current,
+      );
+
+      if (!result.success || !result.url) {
+        toast.error(result.error || "Failed to place order.");
+        return;
+      }
+
+      const destination = new URL(result.url);
+      if (destination.protocol !== "https:" || destination.hostname !== "wa.me") {
+        throw new Error("Unexpected checkout destination");
+      }
+
       clearCart();
       toast.success("Order placed — redirecting to WhatsApp…");
-      window.location.href = result.url;
-    } else {
-      toast.error(result.error || "Failed to place order.");
+      window.location.assign(destination.toString());
+    } catch {
+      toast.error("Failed to place order. Please try again.");
+    } finally {
       setIsSubmitting(false);
     }
   }

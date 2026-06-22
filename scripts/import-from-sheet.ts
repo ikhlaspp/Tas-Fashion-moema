@@ -3,7 +3,7 @@ import { readFile, readdir, stat } from "node:fs/promises";
 import path from "node:path";
 import { parseSheetCsv, filterByFirstWord, type CsvRow } from "@/lib/csv-parse";
 import { colorFromFolder, normalizeColor } from "@/lib/color-normalize";
-import { supabaseAdmin } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabase-admin";
 import { compressWithSharp } from "@/lib/sharp-compress";
 import { generateStoragePath } from "@/lib/image-utils";
 import { AppError } from "@/lib/errors";

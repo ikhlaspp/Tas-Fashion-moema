@@ -1,4 +1,5 @@
-import { supabaseAdmin, supabase } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabase-admin";
+import { supabase } from "@/lib/supabase";
 import { Product } from "@/lib/types";
 import { AppError } from "@/lib/errors";
 
@@ -201,76 +202,6 @@ export async function deleteProduct(id: string): Promise<void> {
   if (error) {
     console.error("Repository Error [deleteProduct]:", error);
     throw new AppError("Failed to delete product", 500, "DATABASE_ERROR");
-  }
-}
-
-/**
- * Atomically decrements stock for multiple products in a single transaction.
- * Throws AppError with code OUT_OF_STOCK if any product has insufficient stock —
- * in that case no decrement occurs (all-or-nothing).
- */
-export async function decrementProductStocks(
-  items: { id: string; quantity: number }[]
-): Promise<void> {
-  const { error } = await supabaseAdmin.rpc('decrement_product_stocks', { items });
-
-  if (error) {
-    const msg = error.message ?? '';
-    if (msg.includes('insufficient_stock')) {
-      throw new AppError(
-        `Out of stock: ${error.details ?? 'one or more items'}`,
-        400,
-        'OUT_OF_STOCK'
-      );
-    }
-    if (msg.includes('product_not_found')) {
-      throw new AppError(
-        `Product not found: ${error.details ?? ''}`,
-        404,
-        'PRODUCT_NOT_FOUND'
-      );
-    }
-    console.error('Repository Error [decrementProductStocks]:', error);
-    throw new AppError('Failed to reserve stock', 500, 'DATABASE_ERROR');
-  }
-}
-
-/**
- * Compensating increment — used when an order fails after stock was reserved.
- * Runs per-row via admin client; safe because we're restoring what we just took.
- */
-export async function restoreProductStocks(
-  items: { id: string; quantity: number }[]
-): Promise<void> {
-  for (const item of items) {
-    const { data: current, error: readErr } = await supabaseAdmin
-      .from('Product')
-      .select('stock')
-      .eq('id', item.id)
-      .single();
-    if (readErr || !current) {
-      console.error('Repository Error [restoreProductStocks read]:', readErr);
-      continue;
-    }
-    const { error: updErr } = await supabaseAdmin
-      .from('Product')
-      .update({ stock: (current as { stock: number }).stock + item.quantity })
-      .eq('id', item.id);
-    if (updErr) {
-      console.error('Repository Error [restoreProductStocks update]:', updErr);
-    }
-  }
-}
-
-export async function updateProductStock(id: string, newStock: number): Promise<void> {
-  const { error } = await supabaseAdmin
-    .from('Product')
-    .update({ stock: newStock })
-    .eq('id', id);
-
-  if (error) {
-    console.error("Repository Error [updateProductStock]:", error);
-    throw new AppError("Failed to update product stock", 500, "DATABASE_ERROR");
   }
 }
 

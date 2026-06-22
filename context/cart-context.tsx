@@ -2,16 +2,15 @@
 
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { calculateSubtotal, addItemToCart } from "@/lib/cart-logic";
+import {
+  CART_STORAGE_KEY,
+  parseStoredCart,
+  serializeCart,
+  type CartItem,
+} from "@/lib/cart-types";
+import { MAX_QUANTITY_PER_ITEM } from "@/lib/validations/order";
 
-export type CartItem = {
-  id: string;
-  name: string;
-  price: number;
-  image: string;
-  color: string;
-  quantity: number;
-  slug: string;
-};
+export type { CartItem } from "@/lib/cart-types";
 
 type CartContextType = {
   items: CartItem[];
@@ -36,19 +35,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setIsMounted(true);
-    const savedCart = localStorage.getItem("cart");
-    if (savedCart) {
-      try {
-        setItems(JSON.parse(savedCart));
-      } catch (e) {
-        console.error("Failed to parse cart", e);
-      }
-    }
+    setItems(parseStoredCart(localStorage.getItem(CART_STORAGE_KEY)));
   }, []);
 
   useEffect(() => {
     if (isMounted) {
-      localStorage.setItem("cart", JSON.stringify(items));
+      localStorage.setItem(CART_STORAGE_KEY, serializeCart(items));
     }
   }, [items, isMounted]);
 
@@ -62,8 +54,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   };
 
   const updateQuantity = (id: string, quantity: number) => {
+    const nextQuantity = Number.isFinite(quantity)
+      ? Math.min(MAX_QUANTITY_PER_ITEM, Math.max(1, Math.trunc(quantity)))
+      : 1;
     setItems((prev) =>
-      prev.map((item) => (item.id === id ? { ...item, quantity: Math.max(1, quantity) } : item))
+      prev.map((item) => (item.id === id ? { ...item, quantity: nextQuantity } : item))
     );
   };
 

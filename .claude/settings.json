@@ -32,7 +32,8 @@
       "Bash(git -C /Users/iqbalrei/Projects/tasfashione-commerce diff scripts/import-from-sheet.ts)",
       "Bash(git -C /Users/iqbalrei/Projects/tasfashione-commerce status)",
       "Bash(git -C /Users/iqbalrei/Projects/tasfashione-commerce diff)",
-      "Bash(git -C /Users/iqbalrei/Projects/tasfashione-commerce add components/layout/navbar.tsx components/product/product-detail-client.tsx features/products/ProductNavProvider.tsx services/order.service.ts .claude/settings.json)"
+      "Bash(git -C /Users/iqbalrei/Projects/tasfashione-commerce add components/layout/navbar.tsx components/product/product-detail-client.tsx features/products/ProductNavProvider.tsx services/order.service.ts .claude/settings.json)",
+      "Bash(git -C /Users/iqbalrei/Projects/tasfashione-commerce push)"
     ]
   }
 }

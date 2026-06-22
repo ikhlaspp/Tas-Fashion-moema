@@ -27,12 +27,6 @@ export const authConfig = {
       }
       return session;
     },
-    async jwt({ token, user }) {
-      if (user) {
-        token.sub = user.id; 
-      }
-      return token;
-    },
   },
   providers: [], // Providers are configured in auth.ts to avoid edge runtime issues
   secret: process.env.AUTH_SECRET,

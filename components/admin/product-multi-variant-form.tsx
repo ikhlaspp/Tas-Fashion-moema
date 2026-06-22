@@ -158,7 +158,7 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [], s
     setVariantImages(prev => reindex(prev));
     setVariantImagePreviews(prev => reindex(prev));
     remove(idx);
-  }, [remove, variantImages, variantImagePreviews]);
+  }, [remove, variantImagePreviews]);
 
   const onSubmit = async (data: FormData) => {
     setErrorMsg(null);

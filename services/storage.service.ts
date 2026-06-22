@@ -1,4 +1,4 @@
-import { supabaseAdmin } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabase-admin";
 import { AppError } from "@/lib/errors";
 import { generateStoragePath } from "@/lib/image-utils";
 import { compressWithSharp } from "@/lib/sharp-compress";

@@ -2,8 +2,10 @@ import ShowcaseForm from "@/components/admin/showcase-form";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import * as showcaseService from "@/services/showcase.service";
+import { requireAdmin } from "@/lib/admin-auth";
 
 export default async function NewShowcasePage() {
+  await requireAdmin();
   const existingHeroId = await showcaseService.getHeroShowcaseId();
 
   return (

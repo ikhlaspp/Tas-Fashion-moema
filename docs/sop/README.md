@@ -13,6 +13,7 @@ halaman **Admin MOEMA** di [www.moemacollection.com/admin](https://www.moema.com
 6. [Kelola Warna (Colors)](06-colors.md)
 7. [Pengaturan Akun &amp; Ganti Password](07-settings.md)
 8. [FAQ &amp; Troubleshooting](08-faq.md)
+9. [Security Deployment &amp; Verification (Developer)](09-security-deployment.md)
 
 ## Aturan Dasar (WAJIB dibaca semua staff)
 

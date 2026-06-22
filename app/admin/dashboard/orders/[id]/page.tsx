@@ -1,4 +1,4 @@
-import { supabaseAdmin } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabase-admin";
 import { Order, OrderItem, Product } from "@/lib/types";
 import { format } from "date-fns";
 import Image from "next/image";
@@ -15,8 +15,10 @@ import { OrderStatusForm } from "@/components/admin/order-status-form";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { requireAdmin } from "@/lib/admin-auth";
 
 export default async function AdminOrderDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdmin();
   const { id } = await params;
 
   // Fetch order details including order items and associated product info
@@ -29,8 +31,12 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
         productId,
         quantity,
         price,
+        productName,
+        productColor,
+        productImage,
         Product (
           name,
+          color,
           images
         )
       )
@@ -133,14 +139,21 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
                 <TableCell className="pl-6">
                   <div className="relative w-12 h-12 rounded-md bg-muted overflow-hidden border border-border/50">
                     <Image
-                      src={item.Product?.images[0] || "/placeholder-bag.jpg"}
-                      alt={item.Product?.name || "Product image"}
+                      src={item.productImage || item.Product?.images[0] || "/placeholder-bag.jpg"}
+                      alt={item.productName || item.Product?.name || "Product image"}
                       fill
                       className="object-cover"
                     />
                   </div>
                 </TableCell>
-                <TableCell className="font-medium">{item.Product?.name || "N/A"}</TableCell>
+                <TableCell className="font-medium">
+                  {item.productName || item.Product?.name || "N/A"}
+                  {(item.productColor || item.Product?.color) ? (
+                    <span className="block text-xs font-normal text-muted-foreground">
+                      {item.productColor || item.Product?.color}
+                    </span>
+                  ) : null}
+                </TableCell>
                 <TableCell className="text-center">{item.quantity}</TableCell>
                 <TableCell className="text-right">Rp {item.price.toLocaleString("id-ID")}</TableCell>
                 <TableCell className="text-right font-medium pr-6">Rp {(item.quantity * item.price).toLocaleString("id-ID")}</TableCell>

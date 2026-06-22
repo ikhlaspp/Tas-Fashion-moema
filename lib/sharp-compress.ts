@@ -3,6 +3,8 @@ import sharp from "sharp";
 const MAX_WIDTH_OR_HEIGHT = 1500;
 const TARGET_SIZE_KB = 200;
 const TARGET_SIZE_BYTES = TARGET_SIZE_KB * 1024;
+const MAX_INPUT_BYTES = 5 * 1024 * 1024;
+const MAX_INPUT_PIXELS = 40_000_000;
 
 /**
  * Compress an image using Sharp (server-side).
@@ -25,8 +27,12 @@ export async function compressWithSharp(
     buffer = input;
   }
 
+  if (buffer.length === 0 || buffer.length > MAX_INPUT_BYTES) {
+    throw new Error("Invalid image size.");
+  }
+
   // First pass: resize and compress at quality 82
-  let result = await sharp(buffer)
+  let result = await sharp(buffer, { failOn: "error", limitInputPixels: MAX_INPUT_PIXELS })
     .resize(MAX_WIDTH_OR_HEIGHT, MAX_WIDTH_OR_HEIGHT, {
       fit: "inside",
       withoutEnlargement: true,
@@ -43,7 +49,7 @@ export async function compressWithSharp(
 
     while (low <= high) {
       const mid = Math.floor((low + high) / 2);
-      const attempt = await sharp(buffer)
+      const attempt = await sharp(buffer, { failOn: "error", limitInputPixels: MAX_INPUT_PIXELS })
         .resize(MAX_WIDTH_OR_HEIGHT, MAX_WIDTH_OR_HEIGHT, {
           fit: "inside",
           withoutEnlargement: true,

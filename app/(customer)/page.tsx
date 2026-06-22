@@ -7,6 +7,7 @@ import * as showcaseService from "@/services/showcase.service";
 import { getAllColors, colorsToMap } from "@/services/database/color.repository";
 import { groupProductsByBaseName } from "@/lib/product-utils";
 import type { Product } from "@/lib/types";
+import { serializeJsonLd } from "@/lib/structured-data";
 
 export default async function Home() {
   const [{ data: newArrivals, error }, showcases, colors] = await Promise.all([
@@ -51,7 +52,7 @@ export default async function Home() {
     <div className="space-y-20">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: serializeJsonLd(organizationJsonLd) }}
       />
       {/* HERO JUMBOTRON — fills viewport minus navbar */}
 

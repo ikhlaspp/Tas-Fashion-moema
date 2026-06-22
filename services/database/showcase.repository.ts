@@ -1,4 +1,5 @@
-import { supabaseAdmin, supabase } from "@/lib/supabase";
+import { supabaseAdmin } from "@/lib/supabase-admin";
+import { supabase } from "@/lib/supabase";
 import { Showcase } from "@/lib/types";
 import { AppError } from "@/lib/errors";
 

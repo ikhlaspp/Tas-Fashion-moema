@@ -16,11 +16,7 @@ const PRICE_RANGES = [
 
 const filterOptions = { shallow: false } as const;
 
-interface CatalogFiltersSidebarProps {
-  onClose: () => void;
-}
-
-export function CatalogFiltersSidebar({ onClose }: CatalogFiltersSidebarProps) {
+export function CatalogFiltersSidebar() {
   const [category, setCategory] = useQueryState("category", parseAsString.withOptions(filterOptions));
   const [minPrice, setMinPrice] = useQueryState("minPrice", parseAsString.withOptions(filterOptions));
   const [maxPrice, setMaxPrice] = useQueryState("maxPrice", parseAsString.withOptions(filterOptions));
@@ -159,5 +155,5 @@ export function SortOptions() {
 }
 
 export function CatalogFilters() {
-  return <CatalogFiltersSidebar onClose={() => {}} />;
+  return <CatalogFiltersSidebar />;
 }

@@ -1,4 +1,5 @@
-import { CartItem } from "@/context/cart-context";
+import type { CartItem } from "@/lib/cart-types";
+import { MAX_QUANTITY_PER_ITEM } from "@/lib/validations/order";
 
 // Fundamental: Pure Function
 // Input: Array of items -> Output: Number
@@ -24,7 +25,7 @@ export function addItemToCart(
     
     updatedItems[existingItemIndex] = {
       ...existingItem,
-      quantity: existingItem.quantity + 1
+      quantity: Math.min(MAX_QUANTITY_PER_ITEM, existingItem.quantity + 1)
     };
     
     return updatedItems;
