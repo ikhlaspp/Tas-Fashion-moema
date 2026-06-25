@@ -1,9 +1,8 @@
-const DEFAULT_SITE_URL = "https://www.moemacollection.com";
+import { STORE_CONFIG } from "./store-config";
 
 export const siteConfig = {
-  name: "MOEMA",
-  siteName: "MOEMA Collection",
-  url: (process.env.NEXT_PUBLIC_APP_URL || DEFAULT_SITE_URL).replace(/\/$/, ""),
-  description:
-    "Discover premium fashion bags by MOEMA. Elegant silhouettes, refined details, and a curated collection for modern women.",
+  name: STORE_CONFIG.brandName,
+  siteName: STORE_CONFIG.siteName,
+  url: (process.env.NEXT_PUBLIC_APP_URL || STORE_CONFIG.defaultSiteUrl).replace(/\/$/, ""),
+  description: STORE_CONFIG.description,
 };

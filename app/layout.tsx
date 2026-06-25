@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Inter, Cormorant_Garamond } from "next/font/google";
-import QueryProvider from "@/components/providers/query-provider";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { CookieConsent } from "@/components/layout/cookie-consent";
 import { GooeyToaster } from "@/components/ui/goey-toaster";
@@ -97,9 +96,7 @@ export default async function RootLayout({
       </head>
       <body className={`${inter.variable} ${cormorant.variable} antialiased`}>
         <NuqsAdapter>
-          <QueryProvider>
-            {children}
-          </QueryProvider>
+          {children}
         </NuqsAdapter>
         <CookieConsent />
         <GooeyToaster

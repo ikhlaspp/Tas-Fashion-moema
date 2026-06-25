@@ -1,5 +1,6 @@
 import * as orderRepo from "./database/order.repository";
 import type { CheckoutOrderInput } from "@/lib/validations/order";
+import { STORE_CONFIG } from "@/lib/store-config";
 
 export async function placeOrder(input: CheckoutOrderInput) {
   const result = await orderRepo.placeOrder(input);
@@ -27,7 +28,7 @@ function generateWhatsAppLink(
   order: OrderSummary,
   items: orderRepo.AuthoritativeOrderItem[],
 ) {
-  let message = "Halo MOEMA, saya ingin konfirmasi pesanan:\n";
+  let message = `${STORE_CONFIG.whatsappWelcomeText}\n`;
   message += `Order ID: #${order.id.slice(0, 8)}\n`;
   message += `Nama: ${order.customerName}\n\n`;
   message += "Item Details:\n";
@@ -40,5 +41,5 @@ function generateWhatsAppLink(
   message += `\nTotal: Rp ${order.total.toLocaleString("id-ID")}\n`;
   message += "Mohon informasi pembayaran. Terima kasih.";
 
-  return `https://wa.me/6285156482279?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`;
 }

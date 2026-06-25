@@ -10,11 +10,12 @@ import { useState, useEffect, useRef, useCallback, useSyncExternalStore } from "
 import { useRouter, usePathname } from "next/navigation";
 import { useDebounce } from "@/lib/hooks/use-debounce";
 import { useProductNav } from "@/features/products/ProductNavProvider";
+import { STORE_CONFIG } from "@/lib/store-config";
 
 const SCROLL_THRESHOLD = 30;
 type SearchMode = "closed" | "mobile" | "desktop";
 
-const navItems = ["New Arrivals", "Totes", "Shoulder Bags", "Crossbody", "Mini Bags", "Clutches", "Backpacks", "Sale"];
+const navItems = ["New Arrivals", ...STORE_CONFIG.categories, "Sale"];
 
 export default function Navbar() {
   const { cartCount, setIsCartOpen, addItem } = useCart();
@@ -417,7 +418,7 @@ export default function Navbar() {
                     name: productInfo.name,
                     price: productInfo.price,
                     image: productInfo.image,
-                    color: "",
+                    color: productInfo.color,
                     slug: productInfo.slug,
                   });
                 }}

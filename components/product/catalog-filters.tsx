@@ -5,8 +5,9 @@ import { useState, useEffect } from "react";
 import { X, Search } from "lucide-react";
 import { useDebounce } from "@/lib/hooks/use-debounce";
 import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@/components/ui/accordion";
+import { STORE_CONFIG } from "@/lib/store-config";
 
-const CATEGORIES = ["Totes", "Shoulder Bags", "Crossbody", "Mini Bags", "Clutches", "Backpacks"];
+const CATEGORIES = STORE_CONFIG.categories;
 
 const PRICE_RANGES = [
   { label: "Under Rp 1.000.000", min: 0, max: 1000000 },
