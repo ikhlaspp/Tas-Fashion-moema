@@ -92,6 +92,69 @@
   --z-fullscreen: 80;
 }
 
+phantom-ui {
+  display: block;
+  --shimmer-bg: rgba(17, 17, 17, 0.06);
+  --shimmer-color: rgba(17, 17, 17, 0.14);
+  --shimmer-duration: 1.45s;
+  --reveal-duration: 160ms;
+}
+
+.dark phantom-ui {
+  --shimmer-bg: rgba(255, 255, 255, 0.08);
+  --shimmer-color: rgba(255, 255, 255, 0.2);
+}
+
+.gooey-wrapper {
+  font-family: var(--font-pedro-sans);
+  max-width: calc(100vw - 2rem);
+}
+
+.gooey-title {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  line-height: 1.15;
+  padding-bottom: 1px;
+  text-transform: uppercase;
+}
+
+.gooey-description {
+  color: rgba(17, 17, 17, 0.72);
+  font-size: 12px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.gooey-actionButton {
+  border-radius: 0;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+[data-sonner-toaster] {
+  --width: min(356px, calc(100vw - 2rem)) !important;
+}
+
+@media (max-width: 480px) {
+  .gooey-wrapper,
+  .gooey-contentExpanded {
+    max-width: calc(100vw - 1rem);
+  }
+
+  .gooey-contentExpanded {
+    min-width: min(300px, calc(100vw - 1rem));
+  }
+
+  .gooey-title {
+    max-width: calc(100vw - 6rem);
+  }
+
+  [data-sonner-toaster] {
+    --width: calc(100vw - 1rem) !important;
+  }
+}
+
 /* Utility Classes */
 @utility container {
   margin-inline: auto;

@@ -8,7 +8,7 @@ import Link from "next/link";
 import { useCart } from "@/context/cart-context";
 import { createOrder } from "@/lib/actions";
 import { useRef, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/components/ui/goey-toaster";
 
 export default function CheckoutPage() {
   const { items: cartItems, subtotal, clearCart } = useCart();

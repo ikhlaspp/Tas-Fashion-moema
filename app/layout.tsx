@@ -3,9 +3,11 @@ import { Inter, Cormorant_Garamond } from "next/font/google";
 import QueryProvider from "@/components/providers/query-provider";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { CookieConsent } from "@/components/layout/cookie-consent";
-import { Toaster } from "sonner";
+import { GooeyToaster } from "@/components/ui/goey-toaster";
 import { siteConfig } from "@/lib/site-config";
 import { connection } from "next/server";
+import "@aejkatappaja/phantom-ui/ssr.css";
+import "goey-toast/styles.css";
 import "./globals.css";
 
 const inter = Inter({
@@ -100,7 +102,22 @@ export default async function RootLayout({
           </QueryProvider>
         </NuqsAdapter>
         <CookieConsent />
-        <Toaster position="top-center" richColors closeButton />
+        <GooeyToaster
+          position="top-center"
+          duration={4200}
+          gap={12}
+          offset={24}
+          preset="smooth"
+          spring={false}
+          bounce={0.08}
+          closeButton="top-right"
+          closeOnEscape
+          maxQueue={4}
+          queueOverflow="drop-oldest"
+          showTimestamp={false}
+          swipeToDismiss
+          visibleToasts={3}
+        />
       </body>
     </html>
   );
