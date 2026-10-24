@@ -7,18 +7,17 @@ on:
       - main
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   qa:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
-      AUTH_SECRET: ${{ secrets.AUTH_SECRET }}
+      MOEMA_QA_LOCAL: '1'
       NEXT_PUBLIC_APP_URL: http://127.0.0.1:3000
-      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-      PLAYWRIGHT_ADMIN_EMAIL: ${{ secrets.PLAYWRIGHT_ADMIN_EMAIL }}
-      PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.PLAYWRIGHT_ADMIN_PASSWORD }}
+      SUPABASE_TELEMETRY_DISABLED: '1'
 
     steps:
       - name: Checkout
@@ -27,16 +26,19 @@ jobs:
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
         with:
-          version: 10
+          version: 10.30.1
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24.22.1
           cache: pnpm
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Audit production dependencies
+        run: pnpm audit --prod --audit-level high
 
       - name: Run ESLint
         run: pnpm lint
@@ -44,17 +46,38 @@ jobs:
       - name: Run Typecheck
         run: pnpm typecheck
 
+      # Mocked unit tests use their own HTTPS fixture environment.
+      - name: Run Vitest suite
+        run: pnpm test
+
+      - name: Setup isolated Supabase CLI
+        uses: supabase/setup-cli@bea637206310b05056109c4ffab256b2c3c522af
+        with:
+          version: 2.122.0
+
+      - name: Start disposable local backend
+        run: |
+          supabase start --workdir tests/qa > "$RUNNER_TEMP/supabase-start.log" 2>&1
+          supabase status --workdir tests/qa --output json > "$RUNNER_TEMP/supabase-status.json"
+          pnpm exec tsx scripts/prepare-qa.ts "$RUNNER_TEMP/supabase-status.json"
+
       - name: Build application
         run: pnpm build
 
       - name: Install Playwright browsers
-        run: pnpm exec playwright install --with-deps chromium
-
-      - name: Run Vitest suite
-        run: pnpm test
+        run: pnpm exec playwright install --with-deps chromium webkit
 
       - name: Run Playwright smoke suite
-        run: pnpm test:e2e:smoke
+        run: |
+          pnpm exec tsx scripts/prepare-qa.ts --check-local
+          pnpm test:e2e:smoke
+
+      - name: Stop disposable backend
+        if: always()
+        run: |
+          if command -v supabase >/dev/null; then
+            supabase stop --workdir tests/qa --no-backup
+          fi
 
       - name: Upload Playwright report
         if: always()

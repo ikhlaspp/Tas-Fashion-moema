@@ -1,9 +1,11 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useSyncExternalStore } from "react";
 import Cropper, { Area } from "react-easy-crop";
 import { ZoomIn, ZoomOut, Check, X, RotateCcw } from "lucide-react";
 import { createPortal } from "react-dom";
+
+const subscribeToHydration = () => () => {};
 
 interface ImageCropperProps {
   imageSrc: string;
@@ -23,11 +25,7 @@ export default function ImageCropper({
   const [zoom, setZoom] = useState(1);
   const [croppedAreaPixels, setCroppedAreaPixels] = useState<Area | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(subscribeToHydration, () => true, () => false);
 
   const onCropChange = useCallback((_: unknown, croppedAreaPx: Area) => {
     setCroppedAreaPixels(croppedAreaPx);

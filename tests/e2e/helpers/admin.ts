@@ -22,7 +22,7 @@ export async function loginAsAdmin(page: Page) {
   await page.getByLabel(/password/i).fill(password);
   await page.getByRole("button", { name: /sign in/i }).click();
 
-  await expect(page.getByText(/moema admin workspace/i)).toBeVisible({ timeout: 20000 });
+  await expect(page.getByRole("heading", { name: /moema admin workspace/i })).toBeVisible({ timeout: 20000 });
   await expect(page.getByRole("heading", { name: /dashboard overview/i })).toBeVisible({ timeout: 20000 });
   await dismissCookieConsent(page);
 }

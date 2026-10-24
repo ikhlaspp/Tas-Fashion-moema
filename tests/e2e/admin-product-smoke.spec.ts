@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { createQaSuffix, goToAdminSection, loginAsAdmin, productRow, uploadImageAndApplyCrop } from "./helpers/admin";
+import { createQaSuffix, goToAdminSection, loginAsAdmin, productRow, getPlaceholderImagePath } from "./helpers/admin";
 import { cleanupQaProductByBaseName } from "./helpers/qa-cleanup";
 
 test.describe("Admin Product Smoke", () => {
@@ -28,21 +28,23 @@ test.describe("Admin Product Smoke", () => {
       }
 
       await colorButton.click();
-      await expect(page.getByText(`${baseName} ${colorName}`)).toBeVisible();
+      await expect(page.getByRole("heading", { name: `Variant 1 — ${colorName}`, exact: true })).toBeVisible();
 
       await page.getByLabel(/sku/i).fill(initialSku);
       await page.getByLabel(/dimensions/i).fill("40 cm x 28 cm");
       await page.getByLabel(/category/i).selectOption("Totes");
-      await page.getByLabel(/price/i).fill("1500000");
-      await page.getByLabel(/available stock/i).fill("4");
+      await page.locator('input[name="variants.0.price"]').fill("1500000");
+      await page.locator('input[name="variants.0.stock"]').fill("4");
       await page.getByLabel(/product description/i).fill(`QA product description ${suffix}`);
 
-      await uploadImageAndApplyCrop(page, page.locator('input[type="file"]').last());
-      await expect(page.getByText(/primary image/i)).toBeVisible();
+      await page.locator('input[type="file"]').last().setInputFiles(getPlaceholderImagePath());
+      await expect(page.getByRole("img", { name: "Variant 1 image 1", exact: true })).toBeVisible();
 
       const productName = `${baseName} ${colorName}`;
 
-      await page.getByRole("button", { name: /create product/i }).click();
+      const createVariant = page.getByRole("button", { name: /^create 1 variant$/i });
+      await expect(createVariant).toBeEnabled();
+      await createVariant.click();
       await expect(page).toHaveURL(/\/admin\/dashboard\/products$/);
 
       const createdRow = productRow(page, productName);
