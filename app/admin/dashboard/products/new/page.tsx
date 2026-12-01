@@ -38,8 +38,8 @@ export default async function NewProductPage() {
           </Link>
         </Button>
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Create New Product</h1>
-          <p className="text-sm text-muted-foreground">Add a new item to your store inventory.</p>
+          <h1 className="text-2xl font-semibold tracking-tight">Tambah Produk Baru</h1>
+          <p className="text-sm text-muted-foreground">Tambahkan produk ke persediaan toko.</p>
         </div>
       </div>
 

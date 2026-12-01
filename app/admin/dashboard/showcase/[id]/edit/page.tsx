@@ -47,10 +47,10 @@ export default async function EditShowcasePage({
         </Link>
         <div>
           <h1 className="text-xl font-bold text-neutral-800 tracking-tight">
-            Edit Showcase
+            Ubah Banner
           </h1>
           <p className="text-sm text-neutral-500 mt-0.5">
-            Update &ldquo;{showcase.title}&rdquo; banner.
+            Perbarui banner “{showcase.title}”.
           </p>
         </div>
       </div>

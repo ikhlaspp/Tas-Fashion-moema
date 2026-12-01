@@ -40,7 +40,7 @@ function PasswordInput({
         type="button"
         onClick={() => setVisible((v) => !v)}
         className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-700 transition-colors"
-        aria-label={visible ? "Sembunyikan password" : "Tampilkan password"}
+        aria-label={visible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
       >
         {visible ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
       </button>
@@ -69,20 +69,20 @@ export function ChangePasswordForm() {
   return (
     <form action={formAction} className="space-y-5">
       <div>
-        <Label htmlFor="currentPassword">Password Lama</Label>
+        <Label htmlFor="currentPassword">Kata Sandi Saat Ini</Label>
         <div className="mt-2">
           <PasswordInput
             id="currentPassword"
             name="currentPassword"
             autoComplete="current-password"
             required
-            placeholder="Masukkan password lama"
+            placeholder="Masukkan kata sandi saat ini"
           />
         </div>
       </div>
 
       <div>
-        <Label htmlFor="newPassword">Password Baru</Label>
+        <Label htmlFor="newPassword">Kata Sandi Baru</Label>
         <div className="mt-2">
           <PasswordInput
             id="newPassword"
@@ -97,7 +97,7 @@ export function ChangePasswordForm() {
       </div>
 
       <div>
-        <Label htmlFor="confirmPassword">Konfirmasi Password Baru</Label>
+        <Label htmlFor="confirmPassword">Konfirmasi Kata Sandi Baru</Label>
         <div className="mt-2">
           <PasswordInput
             id="confirmPassword"
@@ -105,7 +105,7 @@ export function ChangePasswordForm() {
             autoComplete="new-password"
             minLength={10}
             required
-            placeholder="Ketik ulang password baru"
+            placeholder="Ketik ulang kata sandi baru"
           />
         </div>
       </div>
@@ -121,7 +121,7 @@ export function ChangePasswordForm() {
         disabled={isPending}
         className="rounded-none uppercase tracking-widest"
       >
-        {isPending ? "Menyimpan..." : "Simpan Password Baru"}
+        {isPending ? "Menyimpan..." : "Simpan Kata Sandi Baru"}
       </Button>
     </form>
   );

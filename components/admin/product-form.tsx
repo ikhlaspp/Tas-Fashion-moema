@@ -1,4 +1,5 @@
 "use client";
+import { displayLabel } from "@/lib/display-labels";
 
 import { useState, useCallback, useEffect } from "react";
 import { Button } from "@/components/ui/button";
@@ -320,19 +321,19 @@ export function ProductForm({ initialData, existingBaseNames = [], colors = [] }
       {/* SECTION 1: BASIC INFORMATION */}
       <div className="space-y-6">
         <div className="border-b pb-2">
-            <h2 className="text-lg font-semibold tracking-tight">General Information</h2>
-            <p className="text-sm text-muted-foreground">Basic details about the product.</p>
+            <h2 className="text-lg font-semibold tracking-tight">Informasi Umum</h2>
+            <p className="text-sm text-muted-foreground">Informasi dasar produk.</p>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-                <Label htmlFor="baseName" className="text-sm font-medium">Model Name</Label>
+                <Label htmlFor="baseName" className="text-sm font-medium">Nama Model</Label>
                 <Input
                   id="baseName"
                   {...register("baseName")}
                   list="basename-suggestions"
                   className="h-10"
-                  placeholder="e.g. Joanna"
+                  placeholder="Contoh: Joanna"
                   autoComplete="off"
                 />
                 {existingBaseNames.length > 0 && (
@@ -343,32 +344,32 @@ export function ProductForm({ initialData, existingBaseNames = [], colors = [] }
                   </datalist>
                 )}
                 <p className="text-xs text-muted-foreground">
-                  The model name shared across all color variants (e.g. &quot;Joanna&quot; for Joanna Black, Joanna Cream, etc.).
+                  Nama model yang digunakan bersama oleh seluruh varian warna.
                 </p>
                 {errors.baseName && <p className="text-red-500 text-xs font-medium">{errors.baseName.message}</p>}
             </div>
             <div className="space-y-2">
-                <Label className="text-sm font-medium">Full Product Name</Label>
+                <Label className="text-sm font-medium">Nama Lengkap Produk</Label>
                 <div className={`h-10 flex items-center px-3 rounded-md border text-sm ${watchedBaseName && watchedColor ? 'bg-muted text-foreground font-medium' : 'bg-muted/50 text-muted-foreground'}`}>
                   {watchedBaseName && watchedColor
                     ? `${watchedBaseName} ${watchedColor}`
-                    : 'Auto-filled from Model Name + Color'}
+                    : "Diisi dari nama model dan warna"}
                 </div>
                 <input type="hidden" {...register("name")} />
-                <p className="text-xs text-muted-foreground">Auto-generated — no manual entry needed.</p>
+                <p className="text-xs text-muted-foreground">Nama dibuat otomatis dari model dan warna.</p>
                 {errors.name && <p className="text-red-500 text-xs font-medium">{errors.name.message}</p>}
             </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <div className="space-y-2">
-                <Label htmlFor="sku" className="text-sm font-medium">SKU / Product Code</Label>
-                <Input id="sku" {...register("sku")} className="h-10" placeholder="e.g. Y1886" />
+                <Label htmlFor="sku" className="text-sm font-medium">SKU / Kode Produk</Label>
+                <Input id="sku" {...register("sku")} className="h-10" placeholder="Contoh: Y1886" />
                 {errors.sku && <p className="text-red-500 text-xs font-medium">{errors.sku.message}</p>}
             </div>
             <div className="space-y-2 md:col-span-2">
                 <Label className="text-sm font-medium">
-                  Color Variant
+                  Varian Warna
                   {watchedColor && (
                     <span className="ml-2 font-normal text-muted-foreground">— {watchedColor}</span>
                   )}
@@ -376,7 +377,7 @@ export function ProductForm({ initialData, existingBaseNames = [], colors = [] }
                 <input type="hidden" {...register("color")} />
                 {colors.length === 0 && (
                   <p className="text-xs text-amber-600">
-                    No colors found. <a href="/admin/dashboard/colors" className="underline">Add colors first</a>.
+                    Belum ada warna. <a href="/admin/dashboard/colors" className="underline">Tambahkan warna terlebih dahulu</a>.
                   </p>
                 )}
                 <div className="flex flex-wrap gap-2 pt-1">
@@ -386,7 +387,7 @@ export function ProductForm({ initialData, existingBaseNames = [], colors = [] }
                       <button
                         key={colorName}
                         type="button"
-                        title={colorName}
+                        title={displayLabel(colorName)}
                         onClick={() => setValue("color", colorName, { shouldValidate: true })}
                         className={`h-8 w-8 rounded-full border-2 transition-all shrink-0 flex items-center justify-center ${
                           isSelected
@@ -401,28 +402,28 @@ export function ProductForm({ initialData, existingBaseNames = [], colors = [] }
                 {errors.color && <p className="text-red-500 text-xs font-medium">{errors.color.message}</p>}
             </div>
             <div className="space-y-2">
-                <Label htmlFor="dimensions" className="text-sm font-medium">Dimensions</Label>
-                <Input id="dimensions" {...register("dimensions")} className="h-10" placeholder="e.g. 45 cm x 45 cm" />
+                <Label htmlFor="dimensions" className="text-sm font-medium">Ukuran</Label>
+                <Input id="dimensions" {...register("dimensions")} className="h-10" placeholder="Contoh: 45 cm × 45 cm" />
                 {errors.dimensions && <p className="text-red-500 text-xs font-medium">{errors.dimensions.message}</p>}
             </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-                <Label htmlFor="category" className="text-sm font-medium">Category</Label>
+                <Label htmlFor="category" className="text-sm font-medium">Kategori</Label>
                 <select
                   id="category"
                   {...register("category")}
                   className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                 >
-                  <option value="">— Select Category —</option>
+                  <option value="">Pilih kategori</option>
                   {PRODUCT_CATEGORIES.map((cat) => (
                     <option key={cat} value={cat}>
-                      {cat}
+                      {displayLabel(cat)}
                     </option>
                   ))}
                 </select>
-                <p className="text-xs text-muted-foreground">Assign a category to display on the buyer-facing catalog.</p>
+                <p className="text-xs text-muted-foreground">Pilih kategori untuk katalog pelanggan.</p>
             </div>
         </div>
       </div>
@@ -430,13 +431,13 @@ export function ProductForm({ initialData, existingBaseNames = [], colors = [] }
       {/* SECTION 2: DETAILS & PRICING */}
       <div className="space-y-6">
         <div className="border-b pb-2">
-            <h2 className="text-lg font-semibold tracking-tight">Pricing & Details</h2>
-            <p className="text-sm text-muted-foreground">Set the price, stock, and product description.</p>
+            <h2 className="text-lg font-semibold tracking-tight">Harga dan Detail</h2>
+            <p className="text-sm text-muted-foreground">Isi harga, stok, dan deskripsi produk.</p>
         </div>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div className="space-y-2">
-                <Label htmlFor="price" className="text-sm font-medium">Price (IDR)</Label>
+                <Label htmlFor="price" className="text-sm font-medium">Harga (Rp)</Label>
                 <div className="relative">
                     <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium text-muted-foreground">Rp</span>
                     <Input id="price" type="number" {...register("price", { valueAsNumber: true })} className="pl-9 h-10 font-medium" />
@@ -444,15 +445,15 @@ export function ProductForm({ initialData, existingBaseNames = [], colors = [] }
                 {errors.price && <p className="text-red-500 text-xs font-medium">{errors.price.message}</p>}
             </div>
             <div className="space-y-2">
-                <Label htmlFor="stock" className="text-sm font-medium">Available Stock</Label>
+                <Label htmlFor="stock" className="text-sm font-medium">Stok Tersedia</Label>
                 <Input id="stock" type="number" {...register("stock", { valueAsNumber: true })} className="h-10 font-medium" />
                 {errors.stock && <p className="text-red-500 text-xs font-medium">{errors.stock.message}</p>}
             </div>
         </div>
 
         <div className="space-y-2">
-            <Label htmlFor="description" className="text-sm font-medium">Product Description</Label>
-            <Textarea id="description" {...register("description")} className="min-h-[150px] p-4 text-sm resize-y rounded-md" placeholder="Describe the materials, hardware, and usage context..." />
+            <Label htmlFor="description" className="text-sm font-medium">Deskripsi Produk</Label>
+            <Textarea id="description" {...register("description")} className="min-h-[150px] p-4 text-sm resize-y rounded-md" placeholder="Jelaskan bahan, kelengkapan, dan penggunaan tas…" />
             {errors.description && <p className="text-red-500 text-xs font-medium">{errors.description.message}</p>}
         </div>
       </div>
@@ -461,16 +462,16 @@ export function ProductForm({ initialData, existingBaseNames = [], colors = [] }
       <div className="space-y-6">
         <div className="border-b pb-2 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
-              <h2 className="text-lg font-semibold tracking-tight">Product Media</h2>
-              <p className="text-sm text-muted-foreground">Upload and manage product images.</p>
+              <h2 className="text-lg font-semibold tracking-tight">Foto Produk</h2>
+              <p className="text-sm text-muted-foreground">Unggah dan kelola foto produk.</p>
             </div>
             {totalOriginalSize > 0 && (
               <div className="flex items-center gap-2 text-xs text-muted-foreground">
                 <CheckCircle2 className="w-4 h-4 text-green-500" />
                 <span>
-                  Resized for upload: {formatFileSize(totalOriginalSize)} → {formatFileSize(totalCompressedSize)}
+                  Ukuran unggahan: {formatFileSize(totalOriginalSize)} → {formatFileSize(totalCompressedSize)}
                   <span className="text-green-500 font-medium ml-1">(-{totalSavings}%)</span>
-                  <span className="text-muted-foreground ml-1">· Final optimization on save</span>
+                  <span className="text-muted-foreground ml-1">· Disesuaikan saat disimpan</span>
                 </span>
               </div>
             )}
@@ -480,8 +481,8 @@ export function ProductForm({ initialData, existingBaseNames = [], colors = [] }
         <div className="bg-blue-50/50 dark:bg-blue-900/10 border border-blue-100 dark:border-blue-900 rounded-lg p-4 flex items-start gap-3">
           <Info className="w-5 h-5 text-blue-500 shrink-0 mt-0.5" />
           <div className="text-sm text-muted-foreground space-y-1">
-            <p className="font-medium text-foreground">Two-Step Image Optimization</p>
-            <p>Images are resized in your browser for faster upload, then optimized server-side for the best quality at small file sizes (WebP, max ~200KB).</p>
+            <p className="font-medium text-foreground">Penyesuaian Ukuran Gambar</p>
+            <p>Sistem menyesuaikan ukuran gambar agar halaman produk lebih cepat dibuka.</p>
           </div>
         </div>
         
@@ -499,7 +500,7 @@ export function ProductForm({ initialData, existingBaseNames = [], colors = [] }
               {preview.status === "pending" || preview.status === "compressing" ? (
                 <div className="absolute inset-0 bg-background/80 backdrop-blur-sm flex flex-col items-center justify-center text-foreground">
                   <Loader2 className="w-5 h-5 animate-spin mb-2" />
-                  <span className="text-xs font-medium">Compressing...</span>
+                  <span className="text-xs font-medium">Menyiapkan gambar…</span>
                 </div>
               ) : (
                 <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-start justify-end p-2 gap-1.5">
@@ -508,7 +509,7 @@ export function ProductForm({ initialData, existingBaseNames = [], colors = [] }
                         type="button"
                         onClick={() => openCrop(index)}
                         className="bg-background/90 hover:bg-background text-foreground rounded-md p-1.5 transition-colors shadow-sm"
-                        title="Crop"
+                        title="Potong"
                       >
                         <Crop className="w-4 h-4 text-blue-500" />
                       </button>
@@ -533,7 +534,7 @@ export function ProductForm({ initialData, existingBaseNames = [], colors = [] }
               {/* Cover Image Label */}
               {index === 0 && (
                 <div className="absolute bottom-0 left-0 right-0 bg-primary/90 text-primary-foreground text-[10px] font-medium py-1.5 text-center">
-                    Primary Image
+                    Foto Utama
                 </div>
               )}
 
@@ -559,12 +560,12 @@ export function ProductForm({ initialData, existingBaseNames = [], colors = [] }
             {isCompressing ? (
               <>
                 <Loader2 className="w-6 h-6 text-muted-foreground animate-spin" />
-                <span className="text-xs font-medium text-muted-foreground mt-3">Processing...</span>
+                <span className="text-xs font-medium text-muted-foreground mt-3">Memproses…</span>
               </>
             ) : (
               <>
                 <UploadCloud className="w-6 h-6 text-muted-foreground group-hover:text-primary transition-colors" />
-                <span className="text-sm font-medium text-muted-foreground mt-3 group-hover:text-primary transition-colors">Add Image</span>
+                <span className="text-sm font-medium text-muted-foreground mt-3 group-hover:text-primary transition-colors">Tambah Foto</span>
                 <span className="text-xs text-muted-foreground/60 mt-1">PNG, JPG, WEBP</span>
               </>
             )}
@@ -588,12 +589,12 @@ export function ProductForm({ initialData, existingBaseNames = [], colors = [] }
             className="w-full sm:w-auto h-10 px-8 rounded-md font-medium transition-all"
         >
             {isCompressing 
-              ? "Compressing Images..." 
+              ? "Menyiapkan foto…"
               : isSubmitting 
-                ? "Saving..." 
+                ? "Menyimpan…"
                 : isEditMode 
-                  ? "Save Changes" 
-                  : "Create Product"
+                  ? "Simpan Perubahan"
+                  : "Simpan Produk"
             }
         </Button>
       </div>

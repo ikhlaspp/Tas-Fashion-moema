@@ -1,8 +1,12 @@
 "use client";
+import { displayLabel } from "@/lib/display-labels";
+import { STORE_CONTACT } from "@/lib/store-contact";
+
 
 import Link from "next/link";
 import Image from "next/image";
-import { Search, ShoppingBag, Menu, X, ChevronUp } from "lucide-react";
+import { Search, ShoppingBag, Menu, X, ChevronUp, UserRound } from "lucide-react";
+import { useDemoCommerce } from "@/context/demo-commerce-context";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/context/cart-context";
 import { Sheet, SheetContent, SheetTrigger, SheetTitle, SheetHeader } from "@/components/ui/sheet";
@@ -18,6 +22,7 @@ type SearchMode = "closed" | "mobile" | "desktop";
 const navItems = ["New Arrivals", ...STORE_CONFIG.categories, "Sale"];
 
 export default function Navbar() {
+  const demo = useDemoCommerce();
   const { cartCount, setIsCartOpen, addItem } = useCart();
   const { productInfo, isInRecommendationSection } = useProductNav();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -78,12 +83,24 @@ export default function Navbar() {
     };
   }, [handleScroll]);
 
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const observer = new ResizeObserver(() => {
+      const height = header.getBoundingClientRect().height;
+      document.documentElement.style.setProperty('--header-height', height + 'px');
+      if (isCatalogPage) document.documentElement.style.setProperty('--nav-offset', isNavHidden ? '0px' : height + 'px');
+    });
+    observer.observe(header);
+    return () => observer.disconnect();
+  }, [isCatalogPage, isNavHidden]);
+
   // Set CSS variable for catalog sticky offset
   useEffect(() => {
     if (isCatalogPage) {
       document.documentElement.style.setProperty(
         "--nav-offset",
-        isNavHidden ? "0px" : "80px"
+        isNavHidden ? "0px" : `${headerRef.current?.getBoundingClientRect().height ?? 80}px`
       );
     }
     return () => {
@@ -145,11 +162,11 @@ export default function Navbar() {
       <div className="flex gap-8">
         {navItems.map((item) => (
           <Link
-            key={item}
+            key={displayLabel(item)}
             href={`/catalog?category=${item.toLowerCase().replace(" ", "-")}`}
             className="text-xs font-semibold uppercase tracking-widest hover:text-muted-foreground transition-colors"
           >
-            {item}
+            {displayLabel(item)}
           </Link>
         ))}
       </div>
@@ -208,6 +225,16 @@ export default function Navbar() {
           isNavHidden ? "-translate-y-full" : "translate-y-0"
         }`}
       >
+        <div className="border-b border-border bg-primary text-primary-foreground">
+          <div className="container flex min-h-9 flex-wrap items-center justify-between gap-x-4 gap-y-1 py-1.5 text-[11px]">
+            <span>Tas pilihan untuk setiap hari</span>
+            <nav aria-label="Informasi toko" className="flex items-center gap-4">
+              <Link href="/tentang" className="hidden underline-offset-4 hover:underline sm:inline">Tentang MOEMA</Link>
+              <Link href="/bantuan" className="underline-offset-4 hover:underline">Panduan belanja</Link>
+              <a href={STORE_CONTACT.whatsappUrl} target="_blank" rel="noopener noreferrer" className="underline-offset-4 hover:underline">Hubungi kami</a>
+            </nav>
+          </div>
+        </div>
         <div className="border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">
           <div className="container grid grid-cols-3 h-20 items-center">
             {/* Mobile Menu & Search (Left) */}
@@ -227,7 +254,7 @@ export default function Navbar() {
                       variant="ghost"
                       size="icon"
                       className="-ml-2"
-                      aria-label={isMobileMenuOpen ? "Close mobile menu" : "Open mobile menu"}
+                      aria-label={isMobileMenuOpen ? "Tutup menu" : "Buka menu"}
                       onClick={() => {
                         if (isSearchOpen) {
                           closeSearch();
@@ -260,12 +287,12 @@ export default function Navbar() {
                         <div className="flex flex-col bg-muted/20">
                           {navItems.map((item) => (
                             <Link
-                              key={item}
+                              key={displayLabel(item)}
                               href={`/catalog?category=${item.toLowerCase().replace(" ", "-")}`}
                               className="px-8 py-3.5 text-sm font-medium uppercase tracking-wide hover:bg-muted transition-colors border-b border-border/30 last:border-0"
                               onClick={closeMobileMenu}
                             >
-                              {item}
+                              {displayLabel(item)}
                             </Link>
                           ))}
                         </div>
@@ -287,7 +314,7 @@ export default function Navbar() {
                   variant="ghost"
                   size="icon"
                   className="-ml-2"
-                  aria-label="Open mobile menu"
+                  aria-label="Buka menu"
                   disabled
                 >
                   <Menu className="h-5 w-5" strokeWidth={1.5} />
@@ -297,7 +324,7 @@ export default function Navbar() {
               <Button
                 variant="ghost"
                 size="icon"
-                aria-label={isMobileSearchOpen ? "Close mobile search" : "Open mobile search"}
+                aria-label={isMobileSearchOpen ? "Tutup pencarian" : "Buka pencarian"}
                 onClick={toggleMobileSearch}
               >
                 <Search className="h-5 w-5" strokeWidth={1.5} />
@@ -314,7 +341,7 @@ export default function Navbar() {
                 >
                   <input
                     type="text"
-                    placeholder="SEARCH..."
+                    placeholder="CARI PRODUK…"
                     autoFocus
                     inputMode="search"
                     enterKeyHint="search"
@@ -324,7 +351,7 @@ export default function Navbar() {
                     onChange={(e) => setSearchQuery(e.target.value)}
                     className="bg-transparent border-b border-primary text-xs uppercase tracking-widest focus:outline-none w-48 py-1"
                   />
-                  <Button type="button" variant="ghost" size="icon" aria-label="Close desktop search" onClick={closeSearch}>
+                  <Button type="button" variant="ghost" size="icon" aria-label="Tutup pencarian" onClick={closeSearch}>
                     <X className="h-4 w-4" strokeWidth={1.5} />
                   </Button>
                 </form>
@@ -332,7 +359,7 @@ export default function Navbar() {
                 <div className="flex items-center gap-6">
                   <Button variant="ghost" size="sm" className="text-xs font-medium uppercase tracking-widest gap-2 hover:bg-transparent px-0" onClick={openDesktopSearch}>
                     <Search className="h-4 w-4" strokeWidth={1.5} />
-                    Search
+                    Cari
                   </Button>
                   <Link href="/" className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted-foreground hover:text-foreground transition-colors">
                     Beranda
@@ -348,7 +375,8 @@ export default function Navbar() {
 
             {/* User Actions (Right) */}
             <div className="flex items-center gap-2 justify-end">
-              <Button variant="ghost" size="icon" className="relative" aria-label="Open shopping bag" onClick={openCart}>
+              {demo.enabled && <Button asChild variant="ghost" size="icon"><Link href={demo.user ? "/orders" : "/login"} aria-label={demo.user ? "Pesanan Saya" : "Masuk"}><UserRound className="h-5 w-5" strokeWidth={1.5} /></Link></Button>}
+              <Button variant="ghost" size="icon" className="relative" aria-label="Buka keranjang" onClick={openCart}>
                 <ShoppingBag className="h-5 w-5" strokeWidth={1.5} />
                 {cartCount > 0 && (
                   <span className="absolute top-1 right-1 flex h-3 w-3 items-center justify-center rounded-full bg-primary text-[9px] text-primary-foreground">
@@ -366,7 +394,7 @@ export default function Navbar() {
                 <Search className="h-4 w-4 text-muted-foreground" strokeWidth={1.5} />
                 <input
                   type="text"
-                  placeholder="SEARCH..."
+                  placeholder="CARI PRODUK…"
                   autoFocus
                   inputMode="search"
                   enterKeyHint="search"
@@ -376,7 +404,7 @@ export default function Navbar() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="flex-1 bg-transparent text-xs uppercase tracking-widest focus:outline-none"
                 />
-                <Button type="button" variant="ghost" size="icon" aria-label="Close mobile search" onClick={closeSearch}>
+                <Button type="button" variant="ghost" size="icon" aria-label="Tutup pencarian" onClick={closeSearch}>
                   <X className="h-4 w-4" strokeWidth={1.5} />
                 </Button>
               </form>

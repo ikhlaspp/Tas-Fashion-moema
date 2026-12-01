@@ -36,7 +36,7 @@ export function DeleteShowcaseButton({
         ) : (
           <Trash2 className="h-3 w-3" />
         )}
-        Delete
+        Hapus
       </button>
       {state?.error && (
         <p className="text-red-500 text-xs mt-1">{state.error}</p>

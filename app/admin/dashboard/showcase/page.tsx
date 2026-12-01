@@ -18,10 +18,10 @@ export default async function ShowcasePage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold text-neutral-800 tracking-tight">
-            Showcase Manager
+            Kelola Banner
           </h1>
           <p className="text-sm text-neutral-500 mt-1">
-            Manage hero jumbotron and category banners on homepage.
+            Kelola banner utama dan banner kategori pada beranda.
           </p>
         </div>
         <Link
@@ -29,7 +29,7 @@ export default async function ShowcasePage() {
           className="inline-flex items-center gap-2 px-4 py-2.5 bg-neutral-900 text-white text-xs font-semibold uppercase tracking-wider rounded-lg hover:bg-neutral-800 transition-colors"
         >
           <Plus className="h-4 w-4" />
-          Add Showcase
+          Tambah Banner
         </Link>
       </div>
 
@@ -38,7 +38,7 @@ export default async function ShowcasePage() {
         <div className="flex items-center gap-2">
           <Monitor className="h-4 w-4 text-neutral-500" />
           <h2 className="text-sm font-semibold uppercase tracking-wider text-neutral-500">
-            Hero Jumbotron
+            Banner Utama
           </h2>
         </div>
 
@@ -54,17 +54,17 @@ export default async function ShowcasePage() {
               <div className="absolute top-3 left-3">
                 {hero.is_active ? (
                   <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-semibold uppercase tracking-wide">
-                    <Eye className="h-3 w-3" /> Active
+                    <Eye className="h-3 w-3" /> Aktif
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-neutral-200 text-neutral-500 text-[10px] font-semibold uppercase tracking-wide">
-                    <EyeOff className="h-3 w-3" /> Hidden
+                    <EyeOff className="h-3 w-3" /> Disembunyikan
                   </span>
                 )}
               </div>
               <div className="absolute top-3 right-3">
                 <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-blue-100 text-blue-700 text-[10px] font-semibold uppercase tracking-wide">
-                  <Monitor className="h-3 w-3" /> Hero
+                  <Monitor className="h-3 w-3" /> Utama
                 </span>
               </div>
             </div>
@@ -82,7 +82,7 @@ export default async function ShowcasePage() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-neutral-600 bg-neutral-100 rounded-lg hover:bg-neutral-200 transition-colors"
                 >
                   <Pencil className="h-3 w-3" />
-                  Edit
+                  Ubah
                 </Link>
                 <DeleteShowcaseButton showcaseId={hero.id} title={hero.title} />
               </div>
@@ -91,15 +91,15 @@ export default async function ShowcasePage() {
         ) : (
           <div className="rounded-xl border border-dashed border-neutral-300 bg-neutral-50 p-8 text-center">
             <Monitor className="h-6 w-6 text-neutral-300 mx-auto mb-2" />
-            <p className="text-sm font-medium text-neutral-600 mb-1">No hero jumbotron set</p>
+            <p className="text-sm font-medium text-neutral-600 mb-1">Banner utama belum tersedia</p>
             <p className="text-xs text-neutral-400 mb-3">
-              Create a showcase with type &ldquo;Hero Jumbotron&rdquo; to display a full-screen banner.
+              Tambahkan banner utama untuk mengisi bagian atas beranda.
             </p>
             <Link
               href="/admin/dashboard/showcase/new"
               className="text-xs font-semibold uppercase tracking-wider text-neutral-900 underline underline-offset-4 hover:text-neutral-600"
             >
-              Create Hero
+              Tambah Banner Utama
             </Link>
           </div>
         )}
@@ -110,22 +110,22 @@ export default async function ShowcasePage() {
         <div className="flex items-center gap-2">
           <LayoutGrid className="h-4 w-4 text-neutral-500" />
           <h2 className="text-sm font-semibold uppercase tracking-wider text-neutral-500">
-            Category Banners
+            Banner Kategori
           </h2>
         </div>
 
         {categories.length === 0 ? (
           <div className="rounded-xl border border-dashed border-neutral-300 bg-neutral-50 p-8 text-center">
             <LayoutGrid className="h-6 w-6 text-neutral-300 mx-auto mb-2" />
-            <p className="text-sm font-medium text-neutral-600 mb-1">No category banners yet</p>
+            <p className="text-sm font-medium text-neutral-600 mb-1">Belum ada banner kategori</p>
             <p className="text-xs text-neutral-400 mb-3">
-              Add category banners to display below the hero section.
+              Tambahkan banner kategori di bawah banner utama.
             </p>
             <Link
               href="/admin/dashboard/showcase/new"
               className="text-xs font-semibold uppercase tracking-wider text-neutral-900 underline underline-offset-4 hover:text-neutral-600"
             >
-              Create Banner
+              Tambah Banner
             </Link>
           </div>
         ) : (
@@ -145,11 +145,11 @@ export default async function ShowcasePage() {
                   <div className="absolute top-3 left-3">
                     {item.is_active ? (
                       <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-semibold uppercase tracking-wide">
-                        <Eye className="h-3 w-3" /> Active
+                        <Eye className="h-3 w-3" /> Aktif
                       </span>
                     ) : (
                       <span className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-neutral-200 text-neutral-500 text-[10px] font-semibold uppercase tracking-wide">
-                        <EyeOff className="h-3 w-3" /> Hidden
+                        <EyeOff className="h-3 w-3" /> Disembunyikan
                       </span>
                     )}
                   </div>
@@ -173,7 +173,7 @@ export default async function ShowcasePage() {
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-neutral-600 bg-neutral-100 rounded-lg hover:bg-neutral-200 transition-colors"
                     >
                       <Pencil className="h-3 w-3" />
-                      Edit
+                      Ubah
                     </Link>
                     <DeleteShowcaseButton showcaseId={item.id} title={item.title} />
                   </div>

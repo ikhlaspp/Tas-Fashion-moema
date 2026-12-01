@@ -7,7 +7,7 @@ export default async function DashboardPage() {
   await requireAdmin();
   // Fetch counts
   const { count: productCount, error: productError } = await supabaseAdmin
-    .from('Product')
+    .from("Produk")
     .select('*', { count: 'exact', head: true });
 
   const { count: orderCount, error: orderError } = await supabaseAdmin
@@ -29,13 +29,13 @@ export default async function DashboardPage() {
   return (
     <div className="space-y-6 max-w-6xl mx-auto">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">Dashboard Overview</h1>
-        <p className="text-sm text-muted-foreground">Monitor your store&apos;s performance and inventory.</p>
+        <h1 className="text-2xl font-semibold tracking-tight">Ringkasan Toko</h1>
+        <p className="text-sm text-muted-foreground">Pantau transaksi dan persediaan toko.</p>
       </div>
       <div className="grid gap-4 md:grid-cols-3">
         <Card className="rounded-xl border shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Revenue</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Nilai Seluruh Pesanan</CardTitle>
             <DollarSign className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -44,7 +44,7 @@ export default async function DashboardPage() {
         </Card>
         <Card className="rounded-xl border shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Orders</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Jumlah Pesanan</CardTitle>
             <ShoppingCart className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -53,7 +53,7 @@ export default async function DashboardPage() {
         </Card>
         <Card className="rounded-xl border shadow-sm">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Products</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">Jumlah Produk</CardTitle>
             <Package className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>

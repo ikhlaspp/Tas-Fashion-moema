@@ -20,7 +20,7 @@ export default async function AdminLayout({
             <SidebarTrigger className="-ml-1" />
             <Separator orientation="vertical" className="mr-2 h-4 bg-neutral-200" />
             <div className="flex-1">
-              <h1 className="text-sm font-medium text-neutral-700">MOEMA Admin Workspace</h1>
+              <h1 className="text-sm font-medium text-neutral-700">Ruang Admin MOEMA</h1>
             </div>
           </header>
           <main className="flex-1 bg-neutral-50/80 p-4 md:p-8">

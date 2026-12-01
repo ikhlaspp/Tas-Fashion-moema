@@ -19,7 +19,7 @@ interface ArchiveProductButtonProps {
 export function ArchiveProductButton({ productId, isArchived, productName }: ArchiveProductButtonProps) {
   const action = isArchived ? unarchiveProduct : archiveProduct;
   const [state, formAction, isPending] = useActionState(action, undefined);
-  const actionLabel = isArchived ? "Restore product" : "Archive product";
+  const actionLabel = isArchived ? "Tampilkan kembali produk" : "Arsipkan produk";
   const ariaLabel = productName ? `${actionLabel}: ${productName}` : actionLabel;
 
   return (

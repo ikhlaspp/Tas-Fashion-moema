@@ -1,4 +1,5 @@
 "use client";
+import { displayLabel } from "@/lib/display-labels";
 
 import { useState } from "react";
 import Image from "next/image";
@@ -44,7 +45,7 @@ export default function ProductCard({ group, colorMap }: ProductCardProps) {
           />
           {/* Quick Add Badge — visible on mobile, hover-reveal on desktop */}
           <div className="absolute bottom-0 left-0 w-full translate-y-0 md:translate-y-full bg-white/90 py-2 text-center text-[9px] font-bold uppercase tracking-[0.2em] backdrop-blur transition-transform duration-300 md:group-hover:translate-y-0">
-            Quick Add
+            Tambah Cepat
           </div>
         </div>
       </Link>
@@ -66,8 +67,8 @@ export default function ProductCard({ group, colorMap }: ProductCardProps) {
               <button
                 key={variant.id}
                 onClick={() => setActiveIndex(i)}
-                title={variant.color}
-                aria-label={`Select color: ${variant.color}`}
+                title={displayLabel(variant.color)}
+                aria-label={`Pilih warna: ${displayLabel(variant.color)}`}
                 className="p-1.5 flex items-center justify-center cursor-pointer"
               >
                 <span

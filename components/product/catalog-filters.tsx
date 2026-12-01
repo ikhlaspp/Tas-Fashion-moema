@@ -1,4 +1,5 @@
 "use client";
+import { displayLabel } from "@/lib/display-labels";
 
 import { useQueryState, parseAsString } from "nuqs";
 import { useState, useEffect } from "react";
@@ -10,9 +11,9 @@ import { STORE_CONFIG } from "@/lib/store-config";
 const CATEGORIES = STORE_CONFIG.categories;
 
 const PRICE_RANGES = [
-  { label: "Under Rp 1.000.000", min: 0, max: 1000000 },
+  { label: "Di bawah Rp 1.000.000", min: 0, max: 1000000 },
   { label: "Rp 1.000.000 - Rp 2.500.000", min: 1000000, max: 2500000 },
-  { label: "Above Rp 2.500.000", min: 2500000, max: 99999999 },
+  { label: "Di atas Rp 2.500.000", min: 2500000, max: 99999999 },
 ];
 
 const filterOptions = { shallow: false } as const;
@@ -52,13 +53,13 @@ export function CatalogFiltersSidebar() {
     <div className="space-y-8">
       {/* Header */}
       <div className="flex items-center justify-between">
-        <span className="text-[11px] uppercase tracking-[0.2em] font-bold">Filter</span>
+        <span className="text-[11px] uppercase tracking-[0.2em] font-bold">Saring</span>
         {hasFilters && (
           <button
             onClick={clearFilters}
             className="text-[10px] uppercase tracking-widest text-muted-foreground hover:text-foreground flex items-center gap-1 transition-colors"
           >
-            <X className="w-3 h-3" /> Clear All
+            <X className="w-3 h-3" /> Hapus Semua
           </button>
         )}
       </div>
@@ -97,7 +98,7 @@ export function CatalogFiltersSidebar() {
                 const isActive = category === cat.toLowerCase();
                 return (
                   <button
-                    key={cat}
+                    key={displayLabel(cat)}
                     onClick={() => setCategory(isActive ? null : cat.toLowerCase())}
                     className={`text-left text-sm transition-all ${
                       isActive
@@ -105,7 +106,7 @@ export function CatalogFiltersSidebar() {
                         : "text-muted-foreground hover:text-foreground"
                     }`}
                   >
-                    {cat}
+                    {displayLabel(cat)}
                   </button>
                 );
               })}

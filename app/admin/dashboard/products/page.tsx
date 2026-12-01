@@ -14,15 +14,15 @@ export default async function AdminProductsPage() {
       {/* Header */}
       <div className="flex justify-between items-center">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Product Management</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Kelola Produk</h1>
           <p className="text-sm text-muted-foreground">
-            Manage your collection inventory
+            Kelola koleksi dan persediaan produk.
           </p>
         </div>
         <Button asChild className="h-9 px-4 rounded-md text-sm font-medium">
           <Link href="/admin/dashboard/products/new">
             <Plus className="h-4 w-4 mr-2" />
-            Add Product
+            Tambah Produk
           </Link>
         </Button>
       </div>

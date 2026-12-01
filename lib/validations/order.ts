@@ -6,7 +6,7 @@ export const MAX_QUANTITY_PER_ITEM = 20;
 export const checkoutSchema = z.object({
   firstName: z.string().trim().min(1, "First name is required").max(80),
   lastName: z.string().trim().min(1, "Last name is required").max(80),
-  email: z.string().trim().toLowerCase().email("Invalid email address").max(254),
+  email: z.string().trim().toLowerCase().email("Alamat email tidak valid").max(254),
   phone: z
     .string()
     .trim()

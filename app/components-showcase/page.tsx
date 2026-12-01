@@ -161,7 +161,7 @@ export default function ComponentsShowcase() {
             </p>
           </CardContent>
           <CardFooter className="flex gap-2">
-            <Button className="flex-1">Add to Cart</Button>
+            <Button className="flex-1">Tambah ke Keranjang</Button>
             <Button variant="outline" size="icon">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -265,7 +265,7 @@ export default function ComponentsShowcase() {
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-lg">Order #1234</CardTitle>
-                    <Badge variant="success">Paid</Badge>
+                    <Badge variant="success">Lunas</Badge>
                   </div>
                   <CardDescription>Placed on Jan 18, 2026</CardDescription>
                 </CardHeader>
@@ -278,7 +278,7 @@ export default function ComponentsShowcase() {
                 <CardHeader>
                   <div className="flex items-center justify-between">
                     <CardTitle className="text-lg">Order #1235</CardTitle>
-                    <Badge variant="warning">Pending</Badge>
+                    <Badge variant="warning">Menunggu Pembayaran</Badge>
                   </div>
                   <CardDescription>Placed on Jan 18, 2026</CardDescription>
                 </CardHeader>

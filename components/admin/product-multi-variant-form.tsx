@@ -209,30 +209,30 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [], s
       {/* MODEL INFO */}
       <section className="space-y-6">
         <div className="border-b pb-2">
-          <h2 className="text-lg font-semibold tracking-tight">Model Information</h2>
-          <p className="text-sm text-muted-foreground">Shared across every color variant below.</p>
+          <h2 className="text-lg font-semibold tracking-tight">Informasi Model</h2>
+          <p className="text-sm text-muted-foreground">Informasi ini digunakan untuk semua varian warna di bawah.</p>
         </div>
 
         {isLocked && (
           <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800 flex items-center justify-between gap-4">
             <span>
-              Using shared model data from existing variants. Fields are locked — unlock to override (won&apos;t update existing variants).
+              Menggunakan data dari varian yang sudah ada. Buka kunci untuk mengubah data varian baru.
             </span>
             <button type="button" className="underline font-medium shrink-0" onClick={() => setIsLocked(false)}>
-              Unlock
+              Buka Kunci
             </button>
           </div>
         )}
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="space-y-2">
-            <Label htmlFor="baseName" className="text-sm font-medium">Model Name</Label>
+            <Label htmlFor="baseName" className="text-sm font-medium">Nama Model</Label>
             <Input
               id="baseName"
               {...register("baseName")}
               list="basename-suggestions"
               className="h-10"
-              placeholder="e.g. Athena"
+              placeholder="Contoh: Athena"
               autoComplete="off"
             />
             {existingBaseNames.length > 0 && (
@@ -240,44 +240,44 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [], s
                 {existingBaseNames.map(n => <option key={n} value={n} />)}
               </datalist>
             )}
-            <p className="text-xs text-muted-foreground">The model name shared across all color variants.</p>
+            <p className="text-xs text-muted-foreground">Nama model yang digunakan bersama oleh seluruh varian warna.</p>
             {errors.baseName && <p className="text-red-500 text-xs font-medium">{errors.baseName.message}</p>}
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="sku" className="text-sm font-medium">SKU / Product Code</Label>
-            <Input id="sku" {...register("sku")} readOnly={isLocked} className={`h-10 ${isLocked ? "bg-muted cursor-not-allowed" : ""}`} placeholder="e.g. Y2001" />
+            <Label htmlFor="sku" className="text-sm font-medium">SKU / Kode Produk</Label>
+            <Input id="sku" {...register("sku")} readOnly={isLocked} className={`h-10 ${isLocked ? "bg-muted cursor-not-allowed" : ""}`} placeholder="Contoh: Y2001" />
             {errors.sku && <p className="text-red-500 text-xs font-medium">{errors.sku.message}</p>}
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="dimensions" className="text-sm font-medium">Dimensions</Label>
-            <Input id="dimensions" {...register("dimensions")} readOnly={isLocked} className={`h-10 ${isLocked ? "bg-muted cursor-not-allowed" : ""}`} placeholder="e.g. 45 cm x 45 cm" />
+            <Label htmlFor="dimensions" className="text-sm font-medium">Ukuran</Label>
+            <Input id="dimensions" {...register("dimensions")} readOnly={isLocked} className={`h-10 ${isLocked ? "bg-muted cursor-not-allowed" : ""}`} placeholder="Contoh: 45 cm × 45 cm" />
             {errors.dimensions && <p className="text-red-500 text-xs font-medium">{errors.dimensions.message}</p>}
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="category" className="text-sm font-medium">Category</Label>
+            <Label htmlFor="category" className="text-sm font-medium">Kategori</Label>
             <select
               id="category"
               {...register("category")}
               disabled={isLocked}
               className={`flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${isLocked ? "bg-muted cursor-not-allowed" : ""}`}
             >
-              <option value="">— Select Category —</option>
+              <option value="">Pilih kategori</option>
               {PRODUCT_CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
             </select>
           </div>
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="description" className="text-sm font-medium">Product Description</Label>
+          <Label htmlFor="description" className="text-sm font-medium">Deskripsi Produk</Label>
           <Textarea
             id="description"
             {...register("description")}
             readOnly={isLocked}
             className={`min-h-[120px] p-4 text-sm resize-y rounded-md ${isLocked ? "bg-muted cursor-not-allowed" : ""}`}
-            placeholder="Describe the materials, hardware, and usage context..."
+            placeholder="Jelaskan bahan, kelengkapan, dan penggunaan tas…"
           />
           {errors.description && <p className="text-red-500 text-xs font-medium">{errors.description.message}</p>}
         </div>
@@ -287,8 +287,8 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [], s
       <section className="space-y-6">
         <div className="border-b pb-2 flex items-center justify-between">
           <div>
-            <h2 className="text-lg font-semibold tracking-tight">Color Variants</h2>
-            <p className="text-sm text-muted-foreground">Each color creates its own product row.</p>
+            <h2 className="text-lg font-semibold tracking-tight">Varian Warna</h2>
+            <p className="text-sm text-muted-foreground">Setiap warna memiliki harga, stok, dan foto tersendiri.</p>
           </div>
           <Button
             type="button"
@@ -296,7 +296,7 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [], s
             size="sm"
             onClick={() => append({ color: "", price: 0, stock: 0 })}
           >
-            <Plus className="w-4 h-4 mr-2" /> Add color
+            <Plus className="w-4 h-4 mr-2" /> Tambah warna
           </Button>
         </div>
 
@@ -307,7 +307,7 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [], s
               <div key={field.id} className="border rounded-lg p-6 space-y-4 bg-muted/20">
                 <div className="flex items-center justify-between">
                   <h3 className="font-medium text-sm">
-                    Variant {idx + 1}{watchedColor ? ` — ${watchedColor}` : ""}
+                    Varian {idx + 1}{watchedColor ? ` — ${watchedColor}` : ""}
                   </h3>
                   {fields.length > 1 && (
                     <Button
@@ -325,7 +325,7 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [], s
                 {/* Color Picker */}
                 <div className="space-y-2">
                   <Label className="text-sm font-medium">
-                    Color Variant
+                    Varian Warna
                     {watchedColor && (
                       <span className="ml-2 font-normal text-muted-foreground">— {watchedColor}</span>
                     )}
@@ -333,7 +333,7 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [], s
                   <input type="hidden" {...register(`variants.${idx}.color`)} />
                   {colors.length === 0 && (
                     <p className="text-xs text-amber-600">
-                      No colors found. <a href="/admin/dashboard/colors" className="underline">Add colors first</a>.
+                      Belum ada warna. <a href="/admin/dashboard/colors" className="underline">Tambahkan warna terlebih dahulu</a>.
                     </p>
                   )}
                   <div className="flex flex-wrap gap-2 pt-1">
@@ -363,7 +363,7 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [], s
                 {/* Price + Stock */}
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium">Price (IDR)</Label>
+                    <Label className="text-sm font-medium">Harga (Rp)</Label>
                     <div className="relative">
                       <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium text-muted-foreground">Rp</span>
                       <Input
@@ -377,7 +377,7 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [], s
                     )}
                   </div>
                   <div className="space-y-2">
-                    <Label className="text-sm font-medium">Available Stock</Label>
+                    <Label className="text-sm font-medium">Stok Tersedia</Label>
                     <Input
                       type="number"
                       {...register(`variants.${idx}.stock`, { valueAsNumber: true })}
@@ -391,7 +391,7 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [], s
 
                 {/* Images */}
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium">Product Images</Label>
+                  <Label className="text-sm font-medium">Foto Produk</Label>
                   <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
                     {(variantImagePreviews[idx] ?? []).map((url, imgIdx) => (
                       <div key={imgIdx} className="relative group aspect-3/4 bg-muted rounded-md overflow-hidden border border-border">
@@ -403,7 +403,7 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [], s
                         />
                         {imgIdx === 0 && (
                           <div className="absolute bottom-0 left-0 right-0 bg-primary/90 text-primary-foreground text-[10px] font-medium py-1 text-center">
-                            Primary
+                            Utama
                           </div>
                         )}
                         <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-start justify-end p-1.5">
@@ -411,7 +411,7 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [], s
                             type="button"
                             onClick={() => removeVariantImage(idx, imgIdx)}
                             className="bg-background/90 hover:bg-background text-foreground rounded-md p-1.5 transition-colors shadow-sm"
-                            aria-label="Remove image"
+                            aria-label="Hapus foto"
                           >
                             <Trash2 className="w-3 h-3 text-red-500" />
                           </button>
@@ -429,7 +429,7 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [], s
                       ) : (
                         <>
                           <Plus className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
-                          <span className="text-xs text-muted-foreground mt-1">Add Image</span>
+                          <span className="text-xs text-muted-foreground mt-1">Tambah Foto</span>
                         </>
                       )}
                       <input
@@ -456,9 +456,9 @@ export function ProductMultiVariantForm({ existingBaseNames = [], colors = [], s
           className="w-full sm:w-auto h-10 px-8 rounded-md font-medium transition-all"
         >
           {compressingIndices.size > 0
-            ? "Compressing Images..."
+            ? "Menyiapkan foto…"
             : isSubmitting
-              ? "Saving..."
+              ? "Menyimpan…"
               : `Create ${fields.length} Variant${fields.length > 1 ? "s" : ""}`}
         </Button>
       </div>

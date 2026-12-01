@@ -73,9 +73,8 @@ export async function updateOrderStatus(id: string, data: {
   shippingStatus: "idle" | "processing" | "shipped" | "delivered";
   trackingNumber: string | null;
 }): Promise<Order> {
-  const { data: order, error } = await supabaseAdmin.rpc("update_order_status_secure", {
+  const { data: order, error } = await supabaseAdmin.rpc("update_order_shipping_secure", {
     p_order_id: id,
-    p_payment_status: data.paymentStatus,
     p_shipping_status: data.shippingStatus,
     p_tracking_number: data.trackingNumber,
   });

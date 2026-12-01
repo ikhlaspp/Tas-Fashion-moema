@@ -48,7 +48,7 @@ export const productDetailLoadingProduct: Product = {
   color: "Black",
   dimensions: "32 cm x 24 cm x 12 cm",
   description:
-    "A refined everyday bag with a structured silhouette, considered proportions, and polished finishing.",
+    "Tas untuk aktivitas sehari-hari dengan bentuk yang rapi dan detail yang praktis.",
   price: 1890000,
   stock: 1,
   images: [PLACEHOLDER_IMAGE, PLACEHOLDER_IMAGE, PLACEHOLDER_IMAGE],

@@ -67,13 +67,13 @@ export function CookieConsent() {
           <div className="flex flex-col items-start gap-4 pr-8 md:flex-row md:items-center md:justify-between md:gap-8 md:pr-0">
             <div className="flex-1 text-left">
               <p className="text-[11px] leading-5 tracking-wide opacity-90 md:text-sm md:leading-relaxed">
-                We use essential cookies to keep the storefront working smoothly.
+                Kami menggunakan kuki penting untuk menyimpan sesi dan menjaga fungsi toko.
                 {" "}
                 <Link
                   href="/cookie-policy"
                   className="underline underline-offset-4 hover:text-moema-dark transition-colors"
                 >
-                  Cookie Policy
+                  Kebijakan Kuki
                 </Link>
               </p>
             </div>
@@ -83,13 +83,13 @@ export function CookieConsent() {
                 onClick={handleAccept}
                 className="w-full px-4 py-3 bg-moema-dark text-white text-[10px] font-bold uppercase tracking-[0.2em] transition-all hover:bg-moema-dark/90 active:scale-95 md:min-w-[9rem]"
               >
-                Accept
+                Terima
               </button>
               <button
                 onClick={handleDecline}
                 className="w-full px-4 py-3 bg-transparent border border-white/30 text-white text-[10px] font-bold uppercase tracking-[0.2em] transition-all hover:bg-white hover:text-black active:scale-95 md:min-w-[9rem]"
               >
-                Decline
+                Tolak
               </button>
             </div>
           </div>
@@ -100,7 +100,7 @@ export function CookieConsent() {
       <button 
         onClick={() => setShowBanner(false)}
         className="absolute right-6 top-3 opacity-40 transition-opacity hover:opacity-100 md:right-6 md:top-1/2 md:-translate-y-1/2"
-        aria-label="Close"
+        aria-label="Tutup"
       >
         <X className="w-4 h-4" />
       </button>

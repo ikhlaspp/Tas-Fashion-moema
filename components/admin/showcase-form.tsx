@@ -1,4 +1,5 @@
 "use client";
+import { displayLabel } from "@/lib/display-labels";
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -10,7 +11,7 @@ import { resizeImageForUpload, formatFileSize } from "@/lib/image-utils";
 import ImageCropper from "@/components/admin/image-cropper";
 
 const CATEGORY_OPTIONS = [
-  { label: "All Products", value: "/catalog" },
+  { label: "Semua Produk", value: "/catalog" },
   { label: "Totes", value: "/catalog?category=totes" },
   { label: "Shoulder Bags", value: "/catalog?category=shoulder-bags" },
   { label: "Crossbody", value: "/catalog?category=crossbody" },
@@ -138,7 +139,7 @@ export default function ShowcaseForm({ initialData, existingHeroId }: ShowcaseFo
         : await createShowcase(formData);
 
       if (!result.success) {
-        setSubmitError(result.error || "Terjadi kesalahan saat menyimpan showcase.");
+        setSubmitError(result.error || "Banner belum berhasil disimpan.");
         setIsSubmitting(false);
         return;
       }
@@ -147,7 +148,7 @@ export default function ShowcaseForm({ initialData, existingHeroId }: ShowcaseFo
       router.refresh();
     } catch (error) {
       console.error(error);
-      const message = error instanceof Error ? error.message : "Terjadi kesalahan saat menyimpan showcase.";
+      const message = error instanceof Error ? error.message : "Banner belum berhasil disimpan.";
       if (message.includes("Body exceeded") || message.includes("body size")) {
         setSubmitError("Ukuran gambar terlalu besar. Coba gunakan gambar dengan resolusi lebih kecil.");
       } else {
@@ -175,7 +176,7 @@ export default function ShowcaseForm({ initialData, existingHeroId }: ShowcaseFo
         {/* Type Selector */}
         <div className="space-y-3">
           <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-500">
-            Type *
+            Jenis *
           </label>
           <div className="grid grid-cols-2 gap-3">
             <button
@@ -190,10 +191,10 @@ export default function ShowcaseForm({ initialData, existingHeroId }: ShowcaseFo
               <Monitor className={`h-5 w-5 ${isHero ? "text-neutral-900" : "text-neutral-400"}`} />
               <div>
                 <p className={`text-sm font-semibold ${isHero ? "text-neutral-900" : "text-neutral-600"}`}>
-                  Hero Jumbotron
+                  Banner Utama
                 </p>
                 <p className="text-xs text-neutral-400">
-                  Full-screen banner di homepage
+                  Banner penuh pada beranda
                 </p>
               </div>
             </button>
@@ -209,17 +210,17 @@ export default function ShowcaseForm({ initialData, existingHeroId }: ShowcaseFo
               <LayoutGrid className={`h-5 w-5 ${!isHero ? "text-neutral-900" : "text-neutral-400"}`} />
               <div>
                 <p className={`text-sm font-semibold ${!isHero ? "text-neutral-900" : "text-neutral-600"}`}>
-                  Category Banner
+                  Banner Kategori
                 </p>
                 <p className="text-xs text-neutral-400">
-                  Banner grid di bawah hero
+                  Banner kategori di bawah banner utama
                 </p>
               </div>
             </button>
           </div>
           {isHero && hasExistingHero && (
             <p className="text-xs text-amber-600 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
-              Sudah ada Hero Jumbotron aktif. Menyimpan ini akan menggantikan hero yang lama.
+              Banner utama sudah tersedia. Banner ini akan menggantikan banner utama sebelumnya.
             </p>
           )}
         </div>
@@ -227,7 +228,7 @@ export default function ShowcaseForm({ initialData, existingHeroId }: ShowcaseFo
         {/* Image Upload */}
         <div className="space-y-3">
           <label className="block text-xs font-semibold uppercase tracking-wider text-neutral-500">
-            {isHero ? "Hero Image *" : "Banner Image *"}
+            {isHero ? "Gambar Utama *" : "Gambar Banner *"}
           </label>
           <input
             ref={fileInputRef}
@@ -244,7 +245,7 @@ export default function ShowcaseForm({ initialData, existingHeroId }: ShowcaseFo
               }`}>
                 <Image
                   src={preview}
-                  alt="Showcase preview"
+                  alt="Pratinjau banner"
                   fill
                   className="object-cover"
                 />
@@ -285,20 +286,20 @@ export default function ShowcaseForm({ initialData, existingHeroId }: ShowcaseFo
                   <>
                     <Loader2 className="h-8 w-8 text-neutral-400 mb-2 animate-spin" />
                     <span className="text-sm font-medium text-neutral-500">
-                      Processing image...
+                      Menyiapkan gambar…
                     </span>
                   </>
                 ) : (
                   <>
                     <Upload className="h-8 w-8 text-neutral-400 mb-2" />
                     <span className="text-sm font-medium text-neutral-500">
-                      Click to upload {isHero ? "hero" : "banner"} image
+                      Klik untuk mengunggah {isHero ? "hero" : "banner"} image
                     </span>
                     <span className="text-xs text-neutral-400 mt-1">
-                      {isHero ? "Recommended: 1920x1080px or 16:9 ratio" : "Recommended: 1200x900px or 4:3 ratio"}
+                      {isHero ? "Disarankan 1920 × 1080 piksel atau rasio 16:9" : "Disarankan 1200 × 900 piksel atau rasio 4:3"}
                     </span>
                     <span className="text-xs text-neutral-400 mt-0.5 flex items-center gap-1">
-                      <Crop className="h-3 w-3" /> Crop setelah upload
+                      <Crop className="h-3 w-3" /> Potong setelah mengunggah
                     </span>
                   </>
                 )}
@@ -320,7 +321,7 @@ export default function ShowcaseForm({ initialData, existingHeroId }: ShowcaseFo
                 className="text-xs font-medium text-neutral-500 underline underline-offset-4 hover:text-neutral-700 flex items-center gap-1"
               >
                 <Crop className="h-3 w-3" />
-                Crop ulang
+                Potong ulang
               </button>
             </div>
           )}
@@ -332,7 +333,7 @@ export default function ShowcaseForm({ initialData, existingHeroId }: ShowcaseFo
             htmlFor="title"
             className="block text-xs font-semibold uppercase tracking-wider text-neutral-500"
           >
-            {isHero ? "Heading *" : "Title *"}
+            {isHero ? "Judul Utama *" : "Judul *"}
           </label>
           <input
             id="title"
@@ -340,7 +341,7 @@ export default function ShowcaseForm({ initialData, existingHeroId }: ShowcaseFo
             type="text"
             required
             defaultValue={initialData?.title || ""}
-            placeholder={isHero ? "e.g., Modern Sculpture" : "e.g., Work Bags"}
+            placeholder={isHero ? "Contoh: Koleksi Pilihan" : "Contoh: Tas Kerja"}
             className="w-full px-4 py-3 rounded-lg border border-neutral-200 bg-white text-sm text-neutral-800 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900 focus:border-transparent transition-all"
           />
         </div>
@@ -351,15 +352,15 @@ export default function ShowcaseForm({ initialData, existingHeroId }: ShowcaseFo
             htmlFor="subtitle"
             className="block text-xs font-semibold uppercase tracking-wider text-neutral-500"
           >
-            {isHero ? "Subheading" : "Subtitle"}{" "}
-            <span className="text-neutral-400 normal-case">(optional)</span>
+            {isHero ? "Subjudul" : "Subjudul"}{" "}
+            <span className="text-neutral-400 normal-case">(opsional)</span>
           </label>
           <input
             id="subtitle"
             name="subtitle"
             type="text"
             defaultValue={initialData?.subtitle || ""}
-            placeholder={isHero ? "e.g., Spring Summer 2025" : "e.g., For the modern professional"}
+            placeholder={isHero ? "Contoh: Koleksi Terbaru" : "Contoh: Untuk aktivitas sehari-hari"}
             className="w-full px-4 py-3 rounded-lg border border-neutral-200 bg-white text-sm text-neutral-800 placeholder:text-neutral-400 focus:outline-none focus:ring-2 focus:ring-neutral-900 focus:border-transparent transition-all"
           />
         </div>
@@ -370,7 +371,7 @@ export default function ShowcaseForm({ initialData, existingHeroId }: ShowcaseFo
             htmlFor="link_url"
             className="block text-xs font-semibold uppercase tracking-wider text-neutral-500"
           >
-            {isHero ? "Button Link *" : "Link to Category *"}
+            {isHero ? "Tautan Tombol *" : "Tautan Kategori *"}
           </label>
           <select
             id="link_url"
@@ -380,11 +381,11 @@ export default function ShowcaseForm({ initialData, existingHeroId }: ShowcaseFo
             className="w-full px-4 py-3 rounded-lg border border-neutral-200 bg-white text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-neutral-900 focus:border-transparent transition-all"
           >
             <option value="" disabled>
-              — Select target category —
+              Pilih kategori tujuan
             </option>
             {CATEGORY_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
-                {opt.label} ({opt.value})
+                {displayLabel(opt.label)}
               </option>
             ))}
           </select>
@@ -397,7 +398,7 @@ export default function ShowcaseForm({ initialData, existingHeroId }: ShowcaseFo
               htmlFor="position"
               className="block text-xs font-semibold uppercase tracking-wider text-neutral-500"
             >
-              Display Position *
+              Urutan Tampil *
             </label>
             <input
               id="position"
@@ -409,7 +410,7 @@ export default function ShowcaseForm({ initialData, existingHeroId }: ShowcaseFo
               className="w-32 px-4 py-3 rounded-lg border border-neutral-200 bg-white text-sm text-neutral-800 focus:outline-none focus:ring-2 focus:ring-neutral-900 focus:border-transparent transition-all"
             />
             <p className="text-xs text-neutral-400">
-              Lower position appears first. Position 1 gets the large left banner.
+              Angka terkecil tampil lebih dahulu. Urutan 1 menempati banner besar di kiri.
             </p>
           </div>
         )}
@@ -430,7 +431,7 @@ export default function ShowcaseForm({ initialData, existingHeroId }: ShowcaseFo
             />
           </button>
           <span className="text-sm font-medium text-neutral-700">
-            {isActive ? "Active — visible on homepage" : "Hidden — not shown on homepage"}
+            {isActive ? "Aktif, tampil di beranda" : "Disembunyikan dari beranda"}
           </span>
         </div>
 
@@ -448,18 +449,18 @@ export default function ShowcaseForm({ initialData, existingHeroId }: ShowcaseFo
             className="px-6 py-3 bg-neutral-900 text-white text-xs font-semibold uppercase tracking-wider rounded-lg hover:bg-neutral-800 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {isSubmitting
-              ? "Saving..."
+              ? "Menyimpan…"
               : isCompressing
-                ? "Processing..."
+                ? "Memproses…"
                 : isEditMode
-                  ? "Update Showcase"
-                  : "Create Showcase"}
+                  ? "Simpan Perubahan"
+                  : "Simpan Banner"}
           </button>
           <a
             href="/admin/dashboard/showcase"
             className="px-6 py-3 text-xs font-semibold uppercase tracking-wider text-neutral-500 hover:text-neutral-800 transition-colors"
           >
-            Cancel
+            Batal
           </a>
         </div>
       </form>

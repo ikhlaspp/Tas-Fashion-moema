@@ -26,55 +26,48 @@ export function OrderStatusForm({ order }: OrderStatusFormProps) {
       <input type="hidden" name="orderId" value={order.id} />
 
       <div className="space-y-2">
-        <Label htmlFor="paymentStatus">Payment Status</Label>
-        <Select name="paymentStatus" defaultValue={order.paymentStatus}>
-          <SelectTrigger aria-label="Payment Status" className="w-full">
-            <SelectValue placeholder="Select payment status" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="pending">Pending</SelectItem>
-            <SelectItem value="paid">Paid</SelectItem>
-            <SelectItem value="failed">Failed</SelectItem>
-          </SelectContent>
-        </Select>
+        <Label htmlFor="paymentStatus">Status Pembayaran</Label>
+        <input type="hidden" name="paymentStatus" value={order.paymentStatus} />
+        <p className="text-sm py-2">{order.paymentStatus === "paid" ? "Lunas" : order.paymentStatus === "pending" ? "Menunggu pembayaran" : "Gagal"}</p>
+        <p className="text-xs text-muted-foreground">Status pembayaran diperbarui oleh Midtrans.</p>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="shippingStatus">Shipping Status</Label>
+        <Label htmlFor="shippingStatus">Status Pengiriman</Label>
         <Select name="shippingStatus" defaultValue={order.shippingStatus}>
-          <SelectTrigger aria-label="Shipping Status" className="w-full">
-            <SelectValue placeholder="Select shipping status" />
+          <SelectTrigger aria-label="Status Pengiriman" className="w-full">
+            <SelectValue placeholder="Pilih status pengiriman" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="idle">Idle</SelectItem>
-            <SelectItem value="processing">Processing</SelectItem>
-            <SelectItem value="shipped">Shipped</SelectItem>
-            <SelectItem value="delivered">Delivered</SelectItem>
+            <SelectItem value="idle">Belum diproses</SelectItem>
+            <SelectItem value="processing">Diproses</SelectItem>
+            <SelectItem value="shipped">Dikirim</SelectItem>
+            <SelectItem value="delivered">Diterima</SelectItem>
           </SelectContent>
         </Select>
       </div>
 
       <div className="space-y-2 md:col-span-2">
-        <Label htmlFor="trackingNumber">Tracking Number</Label>
+        <Label htmlFor="trackingNumber">Nomor Resi</Label>
         <Input
           id="trackingNumber"
           name="trackingNumber"
           type="text"
           defaultValue={order.trackingNumber || ""}
-          placeholder="Enter tracking number"
+          placeholder="Masukkan nomor resi"
           className="font-mono text-sm"
         />
       </div>
 
       <div className="md:col-span-2 space-y-3">
         <p className="text-xs text-muted-foreground">
-          Stock is deducted atomically when payment changes to Paid. Marking an unshipped paid order as Failed restores it.
+          Stok diperbarui saat pembayaran dikonfirmasi oleh Midtrans. Gunakan formulir ini untuk mengubah status pengiriman.
         </p>
         {state?.error ? (
           <p className="text-sm text-red-600">{state.error}</p>
         ) : null}
         {state?.success ? (
-          <p className="text-sm text-emerald-700">Order status updated.</p>
+          <p className="text-sm text-emerald-700">Status pesanan diperbarui.</p>
         ) : null}
         <div className="flex justify-end">
           <OrderSubmitButton />

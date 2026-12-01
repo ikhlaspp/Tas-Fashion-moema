@@ -19,10 +19,10 @@ export default async function NewShowcasePage() {
         </Link>
         <div>
           <h1 className="text-xl font-bold text-neutral-800 tracking-tight">
-            New Showcase
+            Banner Baru
           </h1>
           <p className="text-sm text-neutral-500 mt-0.5">
-            Add a new banner to the homepage showcase section.
+            Tambahkan banner baru untuk halaman beranda.
           </p>
         </div>
       </div>

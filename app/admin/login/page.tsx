@@ -24,7 +24,7 @@ export default function LoginPage() {
           className="mx-auto h-12 w-auto object-contain"
         />
         <h2 className="mt-6 text-center text-2xl font-bold leading-9 tracking-tight text-gray-900 uppercase">
-          Admin Atelier
+          Admin MOEMA
         </h2>
       </div>
 
@@ -32,7 +32,7 @@ export default function LoginPage() {
         <div className="bg-white px-6 py-12 shadow sm:rounded-lg sm:px-12">
           <form action={formAction} className="space-y-6">
             <div>
-              <Label htmlFor="email">Email address</Label>
+              <Label htmlFor="email">Alamat email</Label>
               <div className="mt-2">
                 <Input
                   id="email"
@@ -46,7 +46,7 @@ export default function LoginPage() {
             </div>
 
             <div>
-              <Label htmlFor="password">Password</Label>
+              <Label htmlFor="password">Kata Sandi</Label>
               <div className="mt-2">
                 <Input
                   id="password"
@@ -64,7 +64,7 @@ export default function LoginPage() {
                 className="flex w-full justify-center rounded-none uppercase tracking-widest"
                 disabled={isPending}
               >
-                {isPending ? 'Signing in...' : 'Sign in'}
+                {isPending ? "Memproses…" : "Masuk"}
               </Button>
             </div>
             

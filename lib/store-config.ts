@@ -11,10 +11,10 @@ export interface StoreConfig {
 
 export const STORE_CONFIG: StoreConfig = {
   brandName: "MOEMA",
-  siteName: "MOEMA Collection",
+  siteName: "Koleksi MOEMA",
   domain: "www.moemacollection.com",
   defaultSiteUrl: "https://www.moemacollection.com",
-  description: "Discover premium fashion bags by MOEMA. Elegant silhouettes, refined details, and a curated collection for modern women.",
+  description: "Temukan koleksi tas MOEMA untuk aktivitas sehari-hari. Pilih model dan warna yang sesuai dengan gaya Anda.",
   whatsappNumber: "6285156482279",
   whatsappWelcomeText: "Halo MOEMA, saya ingin konfirmasi pesanan:",
   categories: ["Totes", "Shoulder Bags", "Crossbody", "Mini Bags", "Clutches", "Backpacks"],

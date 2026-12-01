@@ -57,7 +57,7 @@ describe("admin actions", () => {
 
     expect(result).toEqual({
       success: false,
-      error: "Your session has expired. Please sign in again.",
+      error: "Sesi berakhir. Silakan masuk kembali.",
     });
     expect(productService.createProduct).not.toHaveBeenCalled();
   });

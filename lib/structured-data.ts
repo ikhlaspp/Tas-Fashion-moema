@@ -9,7 +9,7 @@ interface ProductGroupJsonLd {
   brand: { "@type": "Brand"; name: string };
   url: string;
   hasVariant: {
-    "@type": "Product";
+    "@type": "Produk";
     name: string;
     sku: string;
     color: string;
@@ -45,7 +45,7 @@ export function buildProductGroupJsonLd(
     brand: { "@type": "Brand", name: "MOEMA" },
     url: `${siteConfig.url}/product/${canonical.slug}`,
     hasVariant: variants.map((v) => ({
-      "@type": "Product",
+      "@type": "Produk",
       name: v.name,
       sku: v.sku,
       color: v.color,

@@ -15,12 +15,12 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   const [existingBaseNames, colors, { data: product, error }] = await Promise.all([
     getUniqueBaseNames(),
     getAllColors(),
-    supabaseAdmin.from('Product').select('*').eq('id', id).single(),
+    supabaseAdmin.from("Produk").select('*').eq('id', id).single(),
   ]);
 
   if (error || !product) {
     console.error("Error fetching product for edit:", error);
-    return <div className="text-center py-10 text-muted-foreground">Product not found or error fetching data.</div>;
+    return <div className="text-center py-10 text-muted-foreground">Produk tidak ditemukan atau belum dapat dimuat.</div>;
   }
 
   const initialData: Product = {
@@ -50,7 +50,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
           </Link>
         </Button>
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold tracking-tight">Edit Product</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Ubah Produk</h1>
           <p className="text-sm text-muted-foreground font-mono">{initialData.name}</p>
         </div>
       </div>

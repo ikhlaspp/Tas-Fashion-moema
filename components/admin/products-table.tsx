@@ -1,4 +1,5 @@
 "use client";
+import { displayLabel } from "@/lib/display-labels";
 
 import { useState, useMemo, useRef } from "react";
 import { useDebounce } from "@/lib/hooks/use-debounce";
@@ -147,25 +148,25 @@ export function ProductsTable({ products }: ProductsTableProps) {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
         <div className="bg-white rounded-xl border border-neutral-200 p-5 shadow-sm">
           <p className="text-sm font-medium text-neutral-500">
-            {activeTab === "active" ? "Active Products" : "Archived Products"}
+            {activeTab === "active" ? "Produk Aktif" : "Produk Diarsipkan"}
           </p>
           <p className="text-3xl font-bold mt-2 text-neutral-900">{currentProducts.length}</p>
         </div>
         <div className="bg-white rounded-xl border border-neutral-200 p-5 shadow-sm">
           <p className="text-sm font-medium text-neutral-500">
-            Models
+            Model
           </p>
           <p className="text-3xl font-bold mt-2 text-neutral-900">{uniqueModels}</p>
         </div>
         <div className="bg-white rounded-xl border border-neutral-200 p-5 shadow-sm">
           <p className="text-sm font-medium text-neutral-500">
-            Colors
+            Warna
           </p>
           <p className="text-3xl font-bold mt-2 text-neutral-900">{uniqueColors.length}</p>
         </div>
         <div className="bg-white rounded-xl border border-neutral-200 p-5 shadow-sm">
           <p className="text-sm font-medium text-neutral-500">
-            Total Stock
+            Total Stok
           </p>
           <p className="text-3xl font-bold mt-2 text-neutral-900">{totalStock}</p>
         </div>
@@ -183,7 +184,7 @@ export function ProductsTable({ products }: ProductsTableProps) {
                   : "text-neutral-500 hover:text-neutral-700"
               }`}
             >
-              Active
+              Aktif
               <span className={`ml-2 text-xs ${
                 activeTab === "active" ? "text-neutral-500" : "text-neutral-400"
               }`}>
@@ -199,7 +200,7 @@ export function ProductsTable({ products }: ProductsTableProps) {
               }`}
             >
               <Archive className="h-3.5 w-3.5" />
-              Archived
+              Diarsipkan
               <span className={`text-xs ${
                 activeTab === "archived" ? "text-neutral-500" : "text-neutral-400"
               }`}>
@@ -214,7 +215,7 @@ export function ProductsTable({ products }: ProductsTableProps) {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-neutral-400" />
               <Input
                 id="product-search"
-                placeholder="Search products..."
+                placeholder="Cari produk…"
                 value={searchQuery}
                 onChange={(e) => { setSearchQuery(e.target.value); setCurrentPage(1); }}
                 className="pl-9 h-9 rounded-md bg-white text-sm border-neutral-200 focus:border-neutral-400 focus:ring-neutral-400"
@@ -244,14 +245,14 @@ export function ProductsTable({ products }: ProductsTableProps) {
           <div className="p-4 border-b border-neutral-200 bg-neutral-50 animate-in fade-in slide-in-from-top-2">
             <div className="flex flex-wrap gap-2 items-center">
               <span className="text-sm font-medium text-neutral-500 mr-2">
-                Color Filter:
+                Saring Warna:
               </span>
               <Badge
                 variant={!filterColor ? "default" : "outline"}
                 className="cursor-pointer hover:bg-neutral-800 rounded-md font-normal px-3 py-1 text-sm"
                 onClick={() => { setFilterColor(""); setCurrentPage(1); }}
               >
-                All Colors
+                Semua Warna
               </Badge>
               {uniqueColors.map((color) => (
                 <Badge
@@ -267,7 +268,7 @@ export function ProductsTable({ products }: ProductsTableProps) {
                     setCurrentPage(1);
                   }}
                 >
-                  {color}
+                  {displayLabel(color)}
                 </Badge>
               ))}
             </div>
@@ -281,28 +282,28 @@ export function ProductsTable({ products }: ProductsTableProps) {
               <TableHeader className="bg-neutral-50">
                 <TableRow className="hover:bg-transparent border-b border-neutral-200">
                   <TableHead className="w-[70px] font-medium pl-4 text-neutral-500 text-xs uppercase tracking-wider">
-                    Image
+                    Gambar
                   </TableHead>
                   <TableHead className="font-medium text-neutral-500 text-xs uppercase tracking-wider">
-                    Product
+                    Produk
                   </TableHead>
                   <TableHead className="font-medium hidden md:table-cell text-neutral-500 text-xs uppercase tracking-wider">
                     SKU
                   </TableHead>
                   <TableHead className="font-medium hidden sm:table-cell text-neutral-500 text-xs uppercase tracking-wider">
-                    Color
+                    Warna
                   </TableHead>
                   <TableHead className="font-medium hidden md:table-cell text-neutral-500 text-xs uppercase tracking-wider">
-                    Category
+                    Kategori
                   </TableHead>
                   <TableHead className="font-medium text-neutral-500 text-xs uppercase tracking-wider">
-                    Price
+                    Harga
                   </TableHead>
                   <TableHead className="font-medium text-center text-neutral-500 text-xs uppercase tracking-wider">
-                    Stock
+                    Stok
                   </TableHead>
                   <TableHead className="font-medium text-right pr-4 text-neutral-500 text-xs uppercase tracking-wider">
-                    Actions
+                    Tindakan
                   </TableHead>
                 </TableRow>
               </TableHeader>
@@ -318,17 +319,17 @@ export function ProductsTable({ products }: ProductsTableProps) {
                         )}
                         <p className="text-sm font-medium text-neutral-600">
                           {activeTab === "archived"
-                            ? "No archived products"
-                            : "No products found"}
+                            ? "Belum ada produk diarsipkan"
+                            : "Produk tidak ditemukan"}
                         </p>
                         <p className="text-sm text-neutral-400">
                           {activeTab === "archived"
-                            ? "Archived products will appear here."
-                            : "Try adjusting your search or filters."}
+                            ? "Produk yang diarsipkan akan tampil di sini."
+                            : "Coba ubah kata pencarian atau penyaring."}
                         </p>
                         {hasActiveFilters && (
                            <Button variant="link" onClick={clearFilters} className="text-neutral-900 mt-2">
-                             Clear all filters
+                             Hapus semua penyaring
                            </Button>
                         )}
                       </div>
@@ -381,7 +382,7 @@ export function ProductsTable({ products }: ProductsTableProps) {
                               />
                               <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/60 via-black/20 to-transparent p-3">
                                 <p className="text-white text-xs font-medium truncate">{product.name}</p>
-                                <p className="text-white/70 text-[10px]">{product.color}</p>
+                                <p className="text-white/70 text-[10px]">{displayLabel(product.color)}</p>
                               </div>
                             </div>
                           </div>
@@ -409,7 +410,7 @@ export function ProductsTable({ products }: ProductsTableProps) {
                       <TableCell className="hidden md:table-cell">
                         {product.category ? (
                           <span className="text-xs text-neutral-600 bg-neutral-100 px-2 py-1 rounded-md">
-                            {product.category}
+                            {displayLabel(product.category)}
                           </span>
                         ) : (
                           <span className="text-xs text-neutral-400">—</span>
@@ -456,7 +457,7 @@ export function ProductsTable({ products }: ProductsTableProps) {
                                   </Button>
                                 </TooltipTrigger>
                                 <TooltipContent side="bottom" className="text-xs">
-                                  Edit product
+                                  Ubah produk
                                 </TooltipContent>
                               </Tooltip>
                               <ArchiveProductButton
@@ -489,11 +490,11 @@ export function ProductsTable({ products }: ProductsTableProps) {
         <div className="p-4 border-t border-neutral-200 bg-neutral-50/50 text-xs text-neutral-500 flex justify-between items-center">
           <div className="flex items-center gap-3">
             <span>
-              Showing <span className="font-medium text-neutral-700">{filteredProducts.length === 0 ? 0 : (safeCurrentPage - 1) * itemsPerPage + 1}</span>–<span className="font-medium text-neutral-700">{Math.min(safeCurrentPage * itemsPerPage, filteredProducts.length)}</span> of <span className="font-medium text-neutral-700">{filteredProducts.length}</span> products
+              Menampilkan <span className="font-medium text-neutral-700">{filteredProducts.length === 0 ? 0 : (safeCurrentPage - 1) * itemsPerPage + 1}</span>–<span className="font-medium text-neutral-700">{Math.min(safeCurrentPage * itemsPerPage, filteredProducts.length)}</span> dari <span className="font-medium text-neutral-700">{filteredProducts.length}</span> produk
             </span>
             <span className="text-neutral-300">|</span>
             <div className="flex items-center gap-1.5">
-              <span className="text-neutral-500">Rows per page</span>
+              <span className="text-neutral-500">Baris per halaman</span>
               <select
                 value={itemsPerPage}
                 onChange={(e) => {
@@ -508,7 +509,7 @@ export function ProductsTable({ products }: ProductsTableProps) {
                     {size}
                   </option>
                 ))}
-                <option value={filteredProducts.length}>All</option>
+                <option value={filteredProducts.length}>Semua</option>
               </select>
             </div>
           </div>

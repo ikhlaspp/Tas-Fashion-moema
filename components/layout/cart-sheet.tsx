@@ -1,4 +1,5 @@
 "use client";
+import { displayLabel } from "@/lib/display-labels";
 
 import { useCart } from "@/context/cart-context";
 import {
@@ -30,7 +31,7 @@ export default function CartSheet() {
       >
         <SheetHeader className="p-6 border-b border-border">
           <SheetTitle className="text-lg font-medium uppercase tracking-wide">
-            Shopping Bag ({items.length})
+            Keranjang Belanja ({items.length})
           </SheetTitle>
         </SheetHeader>
 
@@ -38,15 +39,15 @@ export default function CartSheet() {
           {items.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center space-y-4">
               <p className="text-muted-foreground text-sm">
-                Your bag is empty.
+                Keranjang Anda kosong.
               </p>
               <Button variant="link" onClick={() => setIsCartOpen(false)}>
-                Continue Shopping
+                Lanjut Belanja
               </Button>
             </div>
           ) : (
             items.map((item) => (
-              <div key={`${item.id}-${item.color}`} className="flex gap-4">
+              <div key={`${item.id}-${displayLabel(item.color)}`} className="flex gap-4">
                 <div className="relative w-20 h-20 bg-muted shrink-0">
                   <Image
                     src={item.image}
@@ -62,7 +63,7 @@ export default function CartSheet() {
                         {item.name}
                       </h4>
                       <p className="text-xs text-muted-foreground mt-1">
-                        {item.color}
+                        {displayLabel(item.color)}
                       </p>
                     </div>
                     <button
@@ -80,7 +81,7 @@ export default function CartSheet() {
                           updateQuantity(item.id, item.quantity - 1)
                         }
                         className="min-w-10 h-10 hover:bg-muted transition-colors flex items-center justify-center"
-                        aria-label="Decrease quantity"
+                        aria-label="Kurangi jumlah"
                       >
                         <Minus className="w-3 h-3" />
                       </button>
@@ -92,7 +93,7 @@ export default function CartSheet() {
                           updateQuantity(item.id, item.quantity + 1)
                         }
                         className="min-w-10 h-10 hover:bg-muted transition-colors flex items-center justify-center"
-                        aria-label="Increase quantity"
+                        aria-label="Tambah jumlah"
                       >
                         <Plus className="w-3 h-3" />
                       </button>
@@ -117,7 +118,7 @@ export default function CartSheet() {
               <span>Rp {subtotal.toLocaleString("id-ID")}</span>
             </div>
             <p className="text-[10px] text-muted-foreground text-center">
-              Shipping & taxes calculated at checkout.
+              Ongkir dihitung saat pemesanan.
             </p>
             <div className="grid gap-3">
               <Button
@@ -126,7 +127,7 @@ export default function CartSheet() {
                 asChild
               >
                 <Link href="/checkout" onClick={() => setIsCartOpen(false)}>
-                  Checkout
+                  Lanjut Pemesanan
                 </Link>
               </Button>
               <Button
@@ -136,7 +137,7 @@ export default function CartSheet() {
                 asChild
               >
                 <Link href="/cart" onClick={() => setIsCartOpen(false)}>
-                  View Bag
+                  Lihat Keranjang
                 </Link>
               </Button>
             </div>

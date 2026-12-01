@@ -6,7 +6,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = siteConfig.url
 
   const { data: products } = await supabase
-    .from('Product')
+    .from("Produk")
     .select('slug, updatedAt')
     .eq('is_archived', false)
 

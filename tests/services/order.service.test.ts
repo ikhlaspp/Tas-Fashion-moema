@@ -58,15 +58,11 @@ describe("order service", () => {
     expect(orderRepo.placeOrder).toHaveBeenCalledWith(input);
   });
 
-  it("builds WhatsApp totals only from the authoritative database result", async () => {
+  it("returns authoritative totals without a WhatsApp checkout link", async () => {
     vi.mocked(orderRepo.placeOrder).mockResolvedValue(authoritativeResult);
-
     const result = await orderService.placeOrder(input);
-
-    expect(result.whatsappUrl).toContain("https://wa.me/6285156482279");
-    const message = new URL(result.whatsappUrl).searchParams.get("text");
-    expect(message).toContain("Luxury Tote (Black) x2");
-    expect(message).toContain("2.000.000");
+    expect(result.order.total).toBe(2_000_000);
+    expect(result).not.toHaveProperty("whatsappUrl");
   });
 
   it("propagates safe operational errors", async () => {

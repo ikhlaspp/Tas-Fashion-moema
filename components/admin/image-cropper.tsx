@@ -114,7 +114,7 @@ export default function ImageCropper({
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-white text-black text-xs font-semibold uppercase tracking-wider hover:bg-neutral-200 disabled:opacity-50 transition-colors"
           >
             <Check className="h-4 w-4" />
-            {isProcessing ? "Processing..." : "Terapkan"}
+            {isProcessing ? "Memproses…" : "Terapkan"}
           </button>
         </div>
 

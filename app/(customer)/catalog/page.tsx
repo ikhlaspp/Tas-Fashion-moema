@@ -6,16 +6,16 @@ import { loadSearchParams } from "./search-params";
 import { CatalogContent } from "@/components/product/catalog-content";
 
 export const metadata: Metadata = {
-  title: "Collection",
+  title: "Koleksi",
   description:
-    "Explore the MOEMA collection of premium fashion bags, refined silhouettes, and signature color variations.",
+    "Jelajahi koleksi tas MOEMA dengan pilihan model dan warna untuk aktivitas Anda.",
   alternates: {
     canonical: "/catalog",
   },
   openGraph: {
-    title: "MOEMA Collection",
+    title: "Koleksi MOEMA",
     description:
-      "Explore the MOEMA collection of premium fashion bags, refined silhouettes, and signature color variations.",
+      "Jelajahi koleksi tas MOEMA dengan pilihan model dan warna untuk aktivitas Anda.",
     url: "/catalog",
   },
 };

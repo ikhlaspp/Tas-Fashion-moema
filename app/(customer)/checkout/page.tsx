@@ -1,28 +1,43 @@
 "use client";
 
+import { displayLabel } from "@/lib/display-labels";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import Image from "next/image";
 import Link from "next/link";
 import { useCart } from "@/context/cart-context";
-import { createOrder } from "@/lib/actions";
 import { useRef, useState } from "react";
 import { toast } from "@/components/ui/goey-toaster";
+import { useDemoCommerce } from "@/context/demo-commerce-context";
+import { DemoGuard } from "@/components/commerce/demo-ui";
+import { useRouter } from "next/navigation";
 
 export default function CheckoutPage() {
+  const demo = useDemoCommerce();
+  return demo.enabled ? <DemoGuard><CheckoutForm /></DemoGuard> : <CheckoutForm />;
+}
+
+function CheckoutForm() {
+  const demo = useDemoCommerce();
+  const router = useRouter();
   const { items: cartItems, subtotal, clearCart } = useCart();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const idempotencyKeyRef = useRef<string | null>(null);
+  const submittingRef = useRef(false);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setIsSubmitting(true);
 
     try {
       const formData = new FormData(e.currentTarget);
+      if (demo.enabled && !demo.user) { router.replace("/login?next=/checkout"); return; }
       idempotencyKeyRef.current ??= crypto.randomUUID();
 
+      const { createOrder } = await import("@/lib/actions");
       const result = await createOrder(
         formData,
         cartItems.map((item) => ({ productId: item.id, quantity: item.quantity })),
@@ -30,21 +45,16 @@ export default function CheckoutPage() {
       );
 
       if (!result.success || !result.url) {
-        toast.error(result.error || "Failed to place order.");
+        toast.error(result.error || "Pesanan belum dapat dibuat.");
         return;
       }
 
-      const destination = new URL(result.url);
-      if (destination.protocol !== "https:" || destination.hostname !== "wa.me") {
-        throw new Error("Unexpected checkout destination");
-      }
-
       clearCart();
-      toast.success("Order placed — redirecting to WhatsApp…");
-      window.location.assign(destination.toString());
+      router.push(result.url);
     } catch {
-      toast.error("Failed to place order. Please try again.");
+      toast.error("Pesanan belum dapat dibuat. Silakan coba lagi.");
     } finally {
+      submittingRef.current = false;
       setIsSubmitting(false);
     }
   }
@@ -52,10 +62,10 @@ export default function CheckoutPage() {
   if (cartItems.length === 0) {
     return (
       <div className="container py-20 text-center">
-        <h1 className="text-2xl font-medium uppercase tracking-wide mb-4">Your Bag is Empty</h1>
-        <p className="text-muted-foreground mb-8">Please add items to your bag before checking out.</p>
+        <h1 className="text-2xl font-medium uppercase tracking-wide mb-4">Keranjang Anda Kosong</h1>
+        <p className="text-muted-foreground mb-8">Tambahkan barang ke keranjang sebelum melanjutkan pesanan.</p>
         <Button asChild className="uppercase tracking-widest rounded-none">
-          <Link href="/catalog">Continue Shopping</Link>
+          <Link href="/catalog">Lanjut Belanja</Link>
         </Button>
       </div>
     );
@@ -73,7 +83,7 @@ export default function CheckoutPage() {
             </div>
             <div className="flex-1 text-sm min-w-0">
               <p className="font-medium truncate">{item.name}</p>
-              <p className="text-muted-foreground text-xs mt-1">{item.color}</p>
+              <p className="text-muted-foreground text-xs mt-1">{displayLabel(item.color)}</p>
             </div>
             <p className="text-sm font-medium shrink-0">Rp {(item.price * item.quantity).toLocaleString("id-ID")}</p>
           </div>
@@ -85,8 +95,8 @@ export default function CheckoutPage() {
           <span>Rp {subtotal.toLocaleString("id-ID")}</span>
         </div>
         <div className="flex justify-between">
-          <span className="text-muted-foreground">Shipping</span>
-          <span>Free</span>
+          <span className="text-muted-foreground">Pengiriman</span>
+          <span>Gratis</span>
         </div>
       </div>
       <div className="border-t border-border mt-6 pt-6 flex justify-between items-center">
@@ -101,10 +111,10 @@ export default function CheckoutPage() {
         <div className="container max-w-6xl grid lg:grid-cols-2 gap-0 lg:min-h-[calc(100vh-80px)]">
             {/* LEFT: Form Section */}
             <div className="py-10 pb-36 lg:pb-10 lg:pr-16 lg:border-r border-border">
-                {/* Mobile Order Summary — collapsible, semantic HTML */}
+                {/* Mobile Ringkasan Pesanan — collapsible, semantic HTML */}
                 <details className="lg:hidden mb-10 border border-border" id="mobile-order-summary">
                   <summary className="flex items-center justify-between px-5 py-4 cursor-pointer select-none bg-muted/20">
-                    <span className="text-sm font-medium uppercase tracking-widest">Order Summary ({cartItems.length})</span>
+                    <span className="text-sm font-medium uppercase tracking-widest">Ringkasan Pesanan ({cartItems.length})</span>
                     <span className="text-sm font-medium">Rp {subtotal.toLocaleString("id-ID")}</span>
                   </summary>
                   <div className="px-5 py-6">
@@ -113,61 +123,63 @@ export default function CheckoutPage() {
                 </details>
 
                 <form id="checkout-form" className="max-w-lg mx-auto lg:mx-0 space-y-10" onSubmit={handleSubmit}>
+                    {demo.enabled && <><div className="flex justify-between gap-4 text-xs text-muted-foreground"><span className="break-all">{demo.user?.email}</span><Link href="/orders" className="shrink-0 underline underline-offset-4">Pesanan Saya</Link></div></>}
                     
                     {/* Contact */}
                     <section>
                         <h2 className="text-sm font-medium uppercase tracking-widest mb-6">
-                            Contact Information
+                            Informasi Kontak
                         </h2>
                         <div className="space-y-4">
                             <div className="grid gap-2">
-                                <Label htmlFor="email">Email Address</Label>
-                                <Input id="email" name="email" type="email" placeholder="you@example.com" required autoComplete="email" inputMode="email" enterKeyHint="next" autoCapitalize="none" autoCorrect="off" />
+                                <Label htmlFor="email">Alamat Email</Label>
+                                <Input id="email" name="email" type="email" defaultValue={demo.enabled ? demo.user?.email : undefined} placeholder="you@example.com" required autoComplete="email" inputMode="email" enterKeyHint="next" autoCapitalize="none" autoCorrect="off" />
                             </div>
                         </div>
                     </section>
 
-                    {/* Shipping Address */}
+                    {/* Alamat Pengiriman */}
                     <section>
-                         <h2 className="text-sm font-medium uppercase tracking-widest mb-6">Shipping Address</h2>
+                         <h2 className="text-sm font-medium uppercase tracking-widest mb-6">Alamat Pengiriman</h2>
                          <div className="space-y-6">
                             <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <Label htmlFor="firstName">First Name</Label>
+                                    <Label htmlFor="firstName">Nama Depan</Label>
                                     <Input id="firstName" name="firstName" required autoComplete="given-name" enterKeyHint="next" />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="lastName">Last Name</Label>
+                                    <Label htmlFor="lastName">Nama Belakang</Label>
                                     <Input id="lastName" name="lastName" required autoComplete="family-name" enterKeyHint="next" />
                                 </div>
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="address">Address</Label>
-                                <Input id="address" name="address" placeholder="Street, House No." required autoComplete="street-address" enterKeyHint="next" />
+                                <Label htmlFor="address">Alamat</Label>
+                                <Input id="address" name="address" placeholder="Nama jalan dan nomor rumah" required autoComplete="street-address" enterKeyHint="next" />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="city">City</Label>
+                                <Label htmlFor="city">Kota / Kabupaten</Label>
                                 <Input id="city" name="city" required autoComplete="address-level2" enterKeyHint="next" />
                             </div>
                              <div className="grid grid-cols-2 gap-4">
                                 <div className="space-y-2">
-                                    <Label htmlFor="postalCode">Postal Code</Label>
+                                    <Label htmlFor="postalCode">Kode Pos</Label>
                                     <Input id="postalCode" name="postalCode" required autoComplete="postal-code" inputMode="numeric" enterKeyHint="next" />
                                 </div>
                                 <div className="space-y-2">
-                                    <Label htmlFor="phone">Phone</Label>
+                                    <Label htmlFor="phone">Nomor Telepon</Label>
                                     <Input id="phone" name="phone" type="tel" placeholder="+628123..." required autoComplete="tel" inputMode="tel" enterKeyHint="send" />
                                 </div>
                             </div>
                          </div>
                     </section>
 
-                    {/* Shipping Method (Static for now) */}
+                    <p className="text-sm text-muted-foreground">Pembayaran melalui Midtrans Sandbox. Pilih metode pembayaran pada halaman Midtrans.</p>
+                    {/* Metode Pengiriman */}
                     <section>
-                         <h2 className="text-sm font-medium uppercase tracking-widest mb-4">Shipping Method</h2>
+                         <h2 className="text-sm font-medium uppercase tracking-widest mb-4">Metode Pengiriman</h2>
                          <div className="border border-input p-4 flex justify-between items-center text-sm">
-                             <span>Standard Shipping (3-5 Days)</span>
-                             <span className="font-medium">Free</span>
+                             <span>Pengiriman standar (3-5 hari)</span>
+                             <span className="font-medium">Gratis</span>
                          </div>
                     </section>
 
@@ -177,15 +189,15 @@ export default function CheckoutPage() {
                       type="submit"
                       disabled={isSubmitting}
                     >
-                      {isSubmitting ? "Processing..." : "Order via WhatsApp"}
+                      {isSubmitting ? "Memproses..." : "Bayar dengan Midtrans"}
                     </Button>
                 </form>
             </div>
 
-            {/* RIGHT: Desktop Order Summary */}
+            {/* RIGHT: Desktop Ringkasan Pesanan */}
             <div className="hidden lg:block bg-muted/20 py-10 pl-16">
                  <div className="max-w-md">
-                    <h2 className="text-sm font-medium uppercase tracking-widest mb-8">Order Summary</h2>
+                    <h2 className="text-sm font-medium uppercase tracking-widest mb-8">Ringkasan Pesanan</h2>
                     {renderOrderSummaryItems()}
                  </div>
             </div>
@@ -208,7 +220,7 @@ export default function CheckoutPage() {
               form="checkout-form"
               disabled={isSubmitting}
             >
-              {isSubmitting ? "Processing..." : "Order via WhatsApp"}
+              {isSubmitting ? "Memproses..." : "Bayar dengan Midtrans"}
             </Button>
           </div>
         </div>

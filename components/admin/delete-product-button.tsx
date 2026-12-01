@@ -18,7 +18,7 @@ export function DeleteProductButton({
   productName?: string;
 }) {
   const [state, formAction, isPending] = useActionState(deleteProduct, undefined);
-  const ariaLabel = productName ? `Delete product: ${productName}` : "Delete product";
+  const ariaLabel = productName ? `Delete product: ${productName}` : "Hapus produk";
 
   return (
     <form action={formAction}>
@@ -42,7 +42,7 @@ export function DeleteProductButton({
           </Button>
         </TooltipTrigger>
         <TooltipContent side="bottom" className="text-xs">
-          Delete product
+          Hapus produk
         </TooltipContent>
       </Tooltip>
       {state?.error && <p className="text-red-500 text-xs mt-1">{state.error}</p>}

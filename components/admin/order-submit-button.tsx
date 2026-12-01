@@ -8,7 +8,7 @@ export function OrderSubmitButton() {
 
   return (
     <Button type="submit" disabled={pending} className="w-full">
-      {pending ? "Saving..." : "Update Status"}
+      {pending ? "Menyimpan…" : "Simpan Status"}
     </Button>
   );
 }

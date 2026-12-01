@@ -73,7 +73,7 @@ export function CatalogContent({ productGroups, colorMap }: CatalogContentProps)
         <Sheet open={isFilterOpen} onOpenChange={setIsFilterOpen}>
           <SheetContent side="bottom" className="md:hidden max-h-[85vh] overflow-y-auto">
             <SheetHeader className="pb-4 border-b border-border mb-4">
-              <SheetTitle className="text-[11px] uppercase tracking-[0.2em] font-bold">Filter</SheetTitle>
+              <SheetTitle className="text-[11px] uppercase tracking-[0.2em] font-bold">Saring</SheetTitle>
             </SheetHeader>
             <CatalogFiltersSidebar />
           </SheetContent>
@@ -95,14 +95,14 @@ export function CatalogContent({ productGroups, colorMap }: CatalogContentProps)
           {productGroups.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-40 border border-dashed border-muted text-center">
               <p className="text-muted-foreground uppercase tracking-widest text-xs mb-8">
-                No pieces found matching your criteria.
+                Tidak ada produk yang sesuai dengan pencarian Anda.
               </p>
               <Button
                 variant="outline"
                 asChild
                 className="uppercase tracking-[0.3em] text-[10px] rounded-none px-10 h-12"
               >
-                <Link href="/catalog">Discover All Pieces</Link>
+                <Link href="/catalog">Lihat Semua Produk</Link>
               </Button>
             </div>
           ) : (

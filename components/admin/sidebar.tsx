@@ -3,7 +3,7 @@
 import Link from "next/link"
 import Image from "next/image"
 import { usePathname } from "next/navigation"
-import { LayoutDashboard, ShoppingBag, ShoppingCart, ImageIcon, Palette, Settings, LogOut } from "lucide-react"
+import { LayoutDashboard, ShoppingBag, ShoppingCart, ImageIcon, Palette, Settings, LogOut, FileBarChart } from "lucide-react"
 
 import {
   Sidebar,
@@ -20,12 +20,13 @@ import {
 import { handleSignOut } from "@/lib/actions"
 
 const navigation = [
-  { name: "Overview", href: "/admin/dashboard", icon: LayoutDashboard },
-  { name: "Products", href: "/admin/dashboard/products", icon: ShoppingBag },
-  { name: "Colors",   href: "/admin/dashboard/colors",   icon: Palette },
-  { name: "Showcase", href: "/admin/dashboard/showcase", icon: ImageIcon },
-  { name: "Orders",   href: "/admin/dashboard/orders",   icon: ShoppingCart },
-  { name: "Settings", href: "/admin/dashboard/settings", icon: Settings },
+  { name: "Ringkasan", href: "/admin/dashboard", icon: LayoutDashboard },
+  { name: "Produk", href: "/admin/dashboard/products", icon: ShoppingBag },
+  { name: "Warna",   href: "/admin/dashboard/colors",   icon: Palette },
+  { name: "Banner", href: "/admin/dashboard/showcase", icon: ImageIcon },
+  { name: "Pesanan",   href: "/admin/dashboard/orders",   icon: ShoppingCart },
+  { name: "Laporan Transaksi", href: "/admin/dashboard/reports", icon: FileBarChart },
+  { name: "Pengaturan Akun", href: "/admin/dashboard/settings", icon: Settings },
 ]
 
 export function AdminSidebar() {
@@ -86,7 +87,7 @@ export function AdminSidebar() {
               <SidebarMenuButton asChild>
                 <button type="submit" className="w-full text-left flex items-center gap-2 text-neutral-500 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
                   <LogOut className="h-4 w-4" />
-                  <span className="text-sm">Sign Out</span>
+                  <span className="text-sm">Keluar</span>
                 </button>
               </SidebarMenuButton>
             </form>

@@ -7,6 +7,10 @@
   },
   "scripts": {
     "dev": "next dev",
+    "dev:demo": "node scripts/dev-demo.mjs",
+    "seed:storage": "node --env-file=.env.local scripts/seed-storage.mjs",
+    "seed:demo": "node --env-file=.env.local scripts/seed-demo.mjs",
+    "test:e2e:demo": "playwright test --config=playwright.demo.config.ts",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",

@@ -1,0 +1,5 @@
+import Link from "next/link";
+export const metadata = { title: "Tentang MOEMA" };
+export default function AboutPage() {
+  return <article className="container max-w-3xl py-16 space-y-7"><p className="text-xs uppercase tracking-[.2em] text-muted-foreground">Tentang kami</p><h1 className="text-4xl font-serif">Kenali MOEMA</h1><p className="text-base leading-8">MOEMA menghadirkan koleksi tas untuk kegiatan sehari-hari. Pilih model dan warna, lihat ukuran produk, lalu tinjau pesanan sebelum melanjutkan pembayaran.</p><h2 className="text-xl font-semibold">Pilih sesuai kebutuhan Anda</h2><p className="leading-8 text-muted-foreground">Telusuri kategori tas jinjing, tas bahu, tas selempang, tas mini, tas genggam, dan ransel. Lihat detail pada setiap produk untuk membandingkan pilihan.</p><div className="flex flex-wrap gap-5"><Link href="/catalog" className="inline-flex min-h-11 items-center bg-primary px-6 text-sm text-white">Lihat koleksi</Link><Link href="/#informasi-toko" className="inline-flex min-h-11 items-center underline underline-offset-4">Informasi toko</Link></div></article>;
+}

@@ -9,9 +9,9 @@ export default async function ColorsPage() {
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Color Palette</h1>
+        <h1 className="text-2xl font-semibold tracking-tight">Palet Warna</h1>
         <p className="text-sm text-muted-foreground">
-          Manage colors used across all product variants. Colors are shared store-wide.
+          Kelola warna yang digunakan pada varian produk di seluruh toko.
         </p>
       </div>
 

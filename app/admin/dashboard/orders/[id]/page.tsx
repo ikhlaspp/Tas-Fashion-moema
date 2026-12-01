@@ -1,6 +1,7 @@
+import { displayLabel } from "@/lib/display-labels";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { Order, OrderItem, Product } from "@/lib/types";
-import { format } from "date-fns";
+import { paymentLabels, shippingLabels, reportDate } from "@/lib/transaction-report";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import {
@@ -46,7 +47,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
 
   if (orderError || !order) {
     console.error("Error fetching order:", orderError);
-    return <div className="text-center py-10 text-muted-foreground">Order not found or error fetching data.</div>;
+    return <div className="text-center py-10 text-muted-foreground">Pesanan tidak ditemukan atau belum dapat dimuat.</div>;
   }
 
   // Cast types for clarity
@@ -61,7 +62,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
           </Link>
         </Button>
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Order Details</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Detail Pesanan</h1>
           <p className="text-sm text-muted-foreground font-mono">{typedOrder.id}</p>
         </div>
       </div>
@@ -69,27 +70,27 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* Order Summary */}
         <div className="bg-background rounded-xl border shadow-sm p-6 space-y-4">
-          <h2 className="text-lg font-semibold">Customer Information</h2>
+          <h2 className="text-lg font-semibold">Informasi Pelanggan</h2>
           <div className="space-y-2 text-sm">
-            <div className="flex justify-between"><span className="text-muted-foreground">Name:</span> <span className="font-medium">{typedOrder.customerName}</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">Nama:</span> <span className="font-medium">{typedOrder.customerName}</span></div>
             <div className="flex justify-between"><span className="text-muted-foreground">Email:</span> <span>{typedOrder.customerEmail}</span></div>
-            <div className="flex justify-between"><span className="text-muted-foreground">Phone:</span> <span>{typedOrder.customerPhone}</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">Telepon:</span> <span>{typedOrder.customerPhone}</span></div>
             <div className="flex justify-between border-t pt-2 mt-2">
-              <span className="text-muted-foreground">Address:</span> 
+              <span className="text-muted-foreground">Alamat:</span>
               <span className="text-right max-w-[60%]">{typedOrder.address}</span>
             </div>
             <div className="flex justify-between text-xs text-muted-foreground mt-4 pt-4 border-t">
-              <span>Ordered on:</span>
-              <span>{format(new Date(typedOrder.createdAt), "dd MMM yyyy HH:mm")}</span>
+              <span>Tanggal pesanan:</span>
+              <span>{reportDate(typedOrder.createdAt)}</span>
             </div>
           </div>
         </div>
 
         <div className="bg-background rounded-xl border shadow-sm p-6 space-y-4">
-          <h2 className="text-lg font-semibold">Order Summary</h2>
+          <h2 className="text-lg font-semibold">Ringkasan Pesanan</h2>
           <div className="space-y-2 text-sm">
             <div className="flex justify-between"><span className="text-muted-foreground">Subtotal:</span> <span>Rp {typedOrder.subtotal.toLocaleString("id-ID")}</span></div>
-            <div className="flex justify-between"><span className="text-muted-foreground">Shipping:</span> <span>Rp {typedOrder.shippingFee.toLocaleString("id-ID")} (Free)</span></div>
+            <div className="flex justify-between"><span className="text-muted-foreground">Pengiriman:</span> <span>Rp {typedOrder.shippingFee.toLocaleString("id-ID")} (Gratis)</span></div>
             <div className="flex justify-between font-bold text-lg pt-2 border-t mt-2">
               <span>Total:</span> <span>Rp {typedOrder.total.toLocaleString("id-ID")}</span>
             </div>
@@ -97,20 +98,20 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
           
           <div className="space-y-3 pt-4 border-t">
             <div className="flex justify-between items-center">
-              <span className="text-sm text-muted-foreground">Payment Status:</span>
+              <span className="text-sm text-muted-foreground">Status pembayaran:</span>
               <Badge variant={typedOrder.paymentStatus === "paid" ? "default" : "secondary"} className="rounded-md font-normal">
-                {typedOrder.paymentStatus}
+                {paymentLabels[typedOrder.paymentStatus]}
               </Badge>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-sm text-muted-foreground">Shipping Status:</span>
+              <span className="text-sm text-muted-foreground">Status pengiriman:</span>
               <Badge variant="outline" className="rounded-md font-normal">
-                {typedOrder.shippingStatus}
+                {shippingLabels[typedOrder.shippingStatus]}
               </Badge>
             </div>
             {typedOrder.trackingNumber && (
               <div className="flex justify-between items-center">
-                <span className="text-sm text-muted-foreground">Tracking No:</span>
+                <span className="text-sm text-muted-foreground">Nomor resi:</span>
                 <span className="font-mono text-xs bg-muted px-2 py-1 rounded-md">{typedOrder.trackingNumber}</span>
               </div>
             )}
@@ -121,15 +122,15 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
       {/* Order Items */}
       <div className="bg-background rounded-xl border shadow-sm overflow-hidden">
         <div className="p-6 border-b">
-          <h2 className="text-lg font-semibold">Ordered Items</h2>
+          <h2 className="text-lg font-semibold">Barang yang Dipesan</h2>
         </div>
         <Table>
           <TableHeader className="bg-muted/30">
             <TableRow>
-              <TableHead className="w-[80px] pl-6">Image</TableHead>
-              <TableHead>Product</TableHead>
-              <TableHead className="text-center">Qty</TableHead>
-              <TableHead className="text-right">Price</TableHead>
+              <TableHead className="w-[80px] pl-6">Gambar</TableHead>
+              <TableHead>Produk</TableHead>
+              <TableHead className="text-center">Jumlah</TableHead>
+              <TableHead className="text-right">Harga</TableHead>
               <TableHead className="text-right pr-6">Total</TableHead>
             </TableRow>
           </TableHeader>
@@ -150,7 +151,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
                   {item.productName || item.Product?.name || "N/A"}
                   {(item.productColor || item.Product?.color) ? (
                     <span className="block text-xs font-normal text-muted-foreground">
-                      {item.productColor || item.Product?.color}
+                      {displayLabel(item.productColor || item.Product?.color)}
                     </span>
                   ) : null}
                 </TableCell>
@@ -165,7 +166,7 @@ export default async function AdminOrderDetailPage({ params }: { params: Promise
 
       {/* Update Status Form */}
       <div className="bg-background rounded-xl border shadow-sm p-6">
-        <h2 className="text-lg font-semibold mb-6">Update Order Status</h2>
+        <h2 className="text-lg font-semibold mb-6">Perbarui Status Pesanan</h2>
         <OrderStatusForm order={typedOrder} />
       </div>
     </div>

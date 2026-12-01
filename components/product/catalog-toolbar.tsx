@@ -17,7 +17,7 @@ interface CatalogToolbarProps {
 }
 
 const SORT_OPTIONS = [
-  { label: "Fitur", value: "newest" },
+  { label: "Terbaru", value: "newest" },
   { label: "Harga Terendah", value: "price_asc" },
   { label: "Harga Tertinggi", value: "price_desc" },
 ];
@@ -51,7 +51,7 @@ export function CatalogToolbar({
   }, []);
 
   const currentSortLabel =
-    SORT_OPTIONS.find((o) => o.value === sort)?.label ?? "Fitur";
+    SORT_OPTIONS.find((o) => o.value === sort)?.label ?? "Terbaru";
 
   return (
     <div className="bg-background border-b border-border">
@@ -71,7 +71,7 @@ export function CatalogToolbar({
             ) : (
               <Filter className="h-3.5 w-3.5" />
             )}
-            Filter
+            Saring
           </button>
 
           {/* Sort dropdown */}

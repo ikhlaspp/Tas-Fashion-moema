@@ -3,6 +3,7 @@ import Footer from "@/components/layout/footer";
 import { CartProvider } from "@/context/cart-context";
 import { ProductNavProvider } from "@/features/products/ProductNavProvider";
 import CartSheet from "@/components/layout/cart-sheet";
+import { DemoCommerceProvider } from "@/context/demo-commerce-context";
 
 export default function CustomerLayout({
   children,
@@ -10,15 +11,17 @@ export default function CustomerLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <CartProvider>
-      <ProductNavProvider>
-        <Navbar />
-        <CartSheet />
-        <main className="min-h-screen bg-background">
-          {children}
-        </main>
-        <Footer />
-      </ProductNavProvider>
-    </CartProvider>
+    <DemoCommerceProvider enabled={process.env.COMMERCE_DEMO === "true"}>
+      <CartProvider>
+        <ProductNavProvider>
+          <Navbar />
+          <CartSheet />
+          <main className="min-h-screen bg-background">
+            {children}
+          </main>
+          <Footer />
+        </ProductNavProvider>
+      </CartProvider>
+    </DemoCommerceProvider>
   );
 }

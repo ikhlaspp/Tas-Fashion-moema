@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Checkout",
-  description: "Complete your MOEMA order details and continue to WhatsApp confirmation.",
+  title: "Lanjut Pemesanan",
+  description: "Lengkapi pesanan MOEMA dan alamat pengiriman Anda.",
   robots: {
     index: false,
     follow: false,

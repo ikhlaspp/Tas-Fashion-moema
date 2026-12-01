@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Cormorant_Garamond } from "next/font/google";
+import localFont from "next/font/local";
 import { NuqsAdapter } from "nuqs/adapters/next/app";
 import { CookieConsent } from "@/components/layout/cookie-consent";
 import { GooeyToaster } from "@/components/ui/goey-toaster";
@@ -9,28 +9,29 @@ import "@aejkatappaja/phantom-ui/ssr.css";
 import "goey-toast/styles.css";
 import "./globals.css";
 
-const inter = Inter({
+const inter = localFont({
+  src: "./fonts/inter.woff2",
   variable: "--font-inter",
-  subsets: ["latin"],
+  weight: "100 900",
 });
 
-const cormorant = Cormorant_Garamond({
+const cormorant = localFont({
+  src: "./fonts/cormorantgaramond.woff2",
   variable: "--font-cormorant-garamond",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: "300 700",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
     template: "%s | MOEMA",
-    default: "MOEMA | Premium Fashion Bags",
+    default: "MOEMA | Koleksi Tas",
   },
   description: siteConfig.description,
   keywords: ["moema", "premium bags", "fashion bags", "designer handbags", "women bags", "luxury bags"],
-  authors: [{ name: "MOEMA Collection" }],
-  creator: "MOEMA Collection",
-  publisher: "MOEMA Collection",
+  authors: [{ name: "Koleksi MOEMA" }],
+  creator: "Koleksi MOEMA",
+  publisher: "Koleksi MOEMA",
   alternates: {
     canonical: "/",
   },
@@ -39,7 +40,7 @@ export const metadata: Metadata = {
     locale: "id_ID",
     url: siteConfig.url,
     siteName: siteConfig.siteName,
-    title: "MOEMA | Premium Fashion Bags",
+    title: "MOEMA | Koleksi Tas",
     description: siteConfig.description,
     images: [
       {
@@ -88,7 +89,7 @@ export default async function RootLayout({
   await connection();
 
   return (
-    <html lang="en">
+    <html lang="id">
       <head>
         {/* Preconnect to Typekit for faster font loading */}
         <link rel="preconnect" href="https://use.typekit.net" crossOrigin="anonymous" />

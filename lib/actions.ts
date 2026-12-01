@@ -2,7 +2,9 @@
 
 import { signIn, signOut } from "../auth";
 import { AuthError } from "next-auth";
-import * as orderService from "@/services/order.service";
+import { startPayment } from "@/services/payment.service";
+import { grantPaymentAccess } from "@/lib/payment-access";
+import { midtransKey } from "@/lib/midtrans";
 import {
   checkoutRequestSchema,
   type CheckoutCartLine,
@@ -31,9 +33,9 @@ export async function authenticate(
     if (error instanceof AuthError) {
       switch (error.type) {
         case 'CredentialsSignin':
-          return 'Invalid credentials.';
+          return 'Email atau kata sandi salah.';
         default:
-          return 'Something went wrong.';
+          return 'Terjadi kesalahan. Silakan coba lagi.';
       }
     }
     throw error;
@@ -68,9 +70,12 @@ export async function createOrder(
   if (!validated.success) {
     return { 
       success: false, 
-      error: validated.error.issues[0].message || "Invalid input data." 
+      error: validated.error.issues[0].message || "Data masukan tidak valid."
     };
   }
+
+  try { midtransKey(); }
+  catch (error) { return { success: false, error: error instanceof AppError ? error.message : "Konfigurasi pembayaran belum tersedia." }; }
 
   const ip = await getClientIp();
   const [ipLimit, emailLimit] = await Promise.all([
@@ -84,22 +89,22 @@ export async function createOrder(
   if (blocked) {
     return {
       success: false,
-      error: `Too many attempts. Please try again in ${blocked.retryAfterSec}s.`,
+      error: `Terlalu banyak percobaan. Coba lagi dalam ${blocked.retryAfterSec}s.`,
     };
   }
 
   try {
-    const { whatsappUrl } = await orderService.placeOrder(validated.data);
-
-    return { success: true, url: whatsappUrl };
+    const { id } = await startPayment(validated.data);
+    await grantPaymentAccess(id);
+    return { success: true, url: `/payment/${id}` };
 
   } catch (error) {
-    console.error("Action Error [createOrder]:", error);
+    console.error("Action Error [createOrder]:", error instanceof AppError ? error.code : "CHECKOUT_FAILED");
     
     if (error instanceof AppError) {
       return { success: false, error: error.message };
     }
     
-    return { success: false, error: "Failed to place order. Please try again." };
+    return { success: false, error: "Pesanan belum dapat dibuat. Silakan coba lagi." };
   }
 }

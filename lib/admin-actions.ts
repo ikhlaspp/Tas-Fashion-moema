@@ -150,7 +150,7 @@ type AdminActionResult = {
   error?: string;
 };
 
-const ADMIN_SESSION_ERROR = "Your session has expired. Please sign in again.";
+const ADMIN_SESSION_ERROR = "Sesi berakhir. Silakan masuk kembali.";
 
 async function requireAdminSession(): Promise<AdminActionResult | null> {
   const session = await auth();
@@ -454,16 +454,16 @@ export async function updateOrderStatus(
 
 const changePasswordSchema = z
   .object({
-    currentPassword: z.string().min(1, "Password lama wajib diisi"),
-    newPassword: z.string().min(10, "Password baru minimal 10 karakter"),
-    confirmPassword: z.string().min(1, "Konfirmasi password wajib diisi"),
+    currentPassword: z.string().min(1, "Kata sandi saat ini wajib diisi"),
+    newPassword: z.string().min(10, "Kata sandi baru minimal 10 karakter"),
+    confirmPassword: z.string().min(1, "Konfirmasi kata sandi wajib diisi"),
   })
   .refine((d) => d.newPassword === d.confirmPassword, {
-    message: "Konfirmasi password tidak cocok",
+    message: "Konfirmasi kata sandi tidak cocok",
     path: ["confirmPassword"],
   })
   .refine((d) => d.currentPassword !== d.newPassword, {
-    message: "Password baru harus beda dari password lama",
+    message: "Kata sandi baru harus berbeda dari kata sandi saat ini",
     path: ["newPassword"],
   });
 
@@ -509,7 +509,7 @@ export async function changePassword(
 
   const valid = await compare(parsed.data.currentPassword, user.passwordHash);
   if (!valid) {
-    return { success: false, error: "Password lama salah." };
+    return { success: false, error: "Kata sandi saat ini salah." };
   }
 
   const newHash = await hash(parsed.data.newPassword, 10);
